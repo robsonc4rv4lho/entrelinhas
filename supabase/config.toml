@@ -1,0 +1,4 @@
+project_id = "qwzbzwxzczckkwgqyhzi"
+
+[functions.entrelinhas-api]
+verify_jwt = false
