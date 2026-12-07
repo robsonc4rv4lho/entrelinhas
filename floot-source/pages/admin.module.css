@@ -7,83 +7,83 @@
 .back { display: inline-flex; align-items: center; gap: 7px; margin-bottom: 30px; color: #bdb9dc; text-decoration: none; font-size: 13px; }
 .eyebrow { color: #b8a8f4; font-size: 10px; font-weight: 700; letter-spacing: .18em; }
 .hero h1 { margin: 12px 0; color: #f2efff; font-family: Georgia, serif; font-size: clamp(34px, 5vw, 54px); font-weight: 400; letter-spacing: -.035em; }
-   10	.hero p { max-width: 650px; margin: 0; color: #b6b7cb; font-size: 15px; line-height: 1.75; }
-   11	.metrics { max-width: 1180px; margin: 0 auto; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
-   12	.metric { min-width: 0; padding: 21px; border: 1px solid rgba(189, 183, 225, .17); border-radius: 16px; background: linear-gradient(145deg, rgba(38, 40, 63, .84), rgba(23, 26, 41, .88)); }
-   13	.metricTop { display: flex; justify-content: space-between; align-items: center; gap: 10px; color: #bcbdd0; font-size: 12px; }
-   14	.metricTop svg { flex: 0 0 auto; color: #b7a7f1; }
-   15	.metric > strong { display: block; margin: 20px 0 7px; color: #f5f2ff; font-size: clamp(30px, 3vw, 39px); font-weight: 500; letter-spacing: -.04em; }
-   16	.metric > small { color: #a6a8c0; font-size: 11px; line-height: 1.5; }
-   17	.activityPanel, .retentionPanel { max-width: 1180px; margin: 22px auto 0; padding: clamp(20px, 3vw, 30px); border: 1px solid rgba(189, 183, 225, .17); border-radius: 18px; background: rgba(23, 26, 41, .78); }
-   18	.usersPanel { max-width: 1180px; margin: 22px auto 0; padding: clamp(20px, 3vw, 30px); border: 1px solid rgba(189, 183, 225, .2); border-radius: 18px; background: linear-gradient(145deg, rgba(35, 37, 59, .82), rgba(23, 26, 41, .9)); }
-   19	.userList { display: grid; gap: 10px; }
-   20	.userCard { display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 16px 18px; border: 1px solid rgba(189, 183, 225, .12); border-radius: 13px; background: rgba(255, 255, 255, .025); }
-   21	.userIdentity { display: grid; gap: 5px; min-width: 0; }
-   22	.userIdentity strong { color: #eeeaff; font-size: 13px; font-weight: 600; overflow-wrap: anywhere; }
-   23	.userIdentity > span { color: #aeb0c7; font-size: 12px; overflow-wrap: anywhere; }
-   24	.userMeta { display: grid; gap: 7px; flex: 0 0 auto; color: #999db7; font-size: 10px; }
-   25	.userMeta span { display: flex; align-items: center; gap: 7px; }
-   26	.userMeta svg { color: #b8a8f4; }
-   27	.usersNote { margin: 16px 0 0; color: #9296ae; font-size: 11px; line-height: 1.6; }
-   28	.sectionHeading { display: flex; align-items: end; justify-content: space-between; gap: 16px; margin-bottom: 24px; }
-   29	.sectionHeading h2, .retentionPanel h2 { margin: 8px 0 0; color: #efedff; font-family: Georgia, serif; font-size: 25px; font-weight: 400; }
-   30	.sectionHeading > span { color: #a6a8c0; font-size: 11px; }
-   31	.activityList { display: grid; gap: 16px; }
-   32	.activityRow { display: grid; grid-template-columns: minmax(90px, 130px) minmax(70px, 1fr) 30px minmax(90px, 125px); align-items: center; gap: 14px; color: #c9c9da; font-size: 12px; }
-   33	.activityRow > strong { color: #f0edff; text-align: right; font-weight: 600; }
-   34	.activityRow > small { color: #999bb4; font-size: 10px; text-align: right; }
-   35	.barTrack { height: 8px; overflow: hidden; border-radius: 99px; background: rgba(156, 148, 204, .13); }
-   36	.barTrack i { display: block; height: 100%; min-width: 2px; border-radius: inherit; background: linear-gradient(90deg, #7775c9, #b3a2ed); }
-   37	.retentionPanel { display: flex; align-items: flex-start; gap: 16px; }
-   38	.retentionIcon { display: grid; place-items: center; width: 42px; height: 42px; flex: 0 0 auto; border: 1px solid rgba(173, 162, 238, .28); border-radius: 12px; color: #c4b6ff; }
-   39	.retentionPanel h2 { margin-top: 0; }
-   40	.retentionPanel p { margin: 10px 0 0; color: #b6b7cb; font-size: 13px; line-height: 1.7; }
-   41	.feedbackPanel { max-width: 1180px; margin: 22px auto 0; padding: clamp(20px, 3vw, 30px); border: 1px solid rgba(189, 183, 225, .17); border-radius: 18px; background: rgba(23, 26, 41, .78); }
-   42	.feedbackSummary { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 18px 0 24px; }
-   43	.feedbackSummary > div { padding: 16px; border-radius: 12px; background: rgba(160, 150, 222, .08); }
-   44	.feedbackSummary small { display: block; color: #a6a8c0; font-size: 11px; }
-   45	.feedbackSummary strong { display: block; margin-top: 7px; color: #f0edff; font-size: 26px; font-weight: 500; }
-   46	.feedbackColumns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; }
-   47	.feedbackColumns h3 { margin: 0 0 10px; color: #d9d5f5; font-size: 13px; font-weight: 600; }
-   48	.feedbackLine { display: flex; justify-content: space-between; gap: 12px; padding: 11px 0; border-bottom: 1px solid rgba(189, 183, 225, .12); color: #b6b7cb; font-size: 12px; }
-   49	.feedbackLine strong { color: #eeeaff; }
-   50	.privacy { max-width: 1180px; display: flex; gap: 11px; align-items: flex-start; margin: 22px auto 0; padding: 16px 18px; border: 1px solid rgba(139, 192, 177, .2); border-radius: 12px; color: #a7d4c5; background: rgba(46, 101, 88, .1); }
-   51	.privacy svg { flex: 0 0 auto; margin-top: 2px; }
-   52	.privacy p { margin: 0; color: #b8c9c9; font-size: 12px; line-height: 1.7; }
-   53	.privacy strong { color: #c7e5da; }
-   54	.footer { max-width: 1180px; margin: 20px auto 0; color: #82869f; font-size: 10px; line-height: 1.6; }
-   55	.loading, .empty { padding: 22px 0; color: #a6a8c0; font-size: 13px; }
-   56	.error { max-width: 1180px; margin: 0 auto 20px; padding: 14px 16px; border: 1px solid rgba(225, 148, 161, .3); border-radius: 12px; color: #f0c5ce; background: rgba(120, 42, 61, .18); }
-   57	.spinning { animation: spin 1.4s linear infinite; }
-   58	@keyframes spin { to { transform: rotate(360deg); } }
-   59	@media (max-width: 760px) { .page { padding: 18px 16px 32px; } .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } .metric { padding: 16px; } .metricTop { align-items: flex-start; font-size: 11px; } .metric > strong { margin-top: 17px; } .activityRow { grid-template-columns: 88px minmax(40px, 1fr) 24px; gap: 9px; } .activityRow > small { grid-column: 2 / 4; text-align: left; margin-top: -5px; } .sectionHeading { align-items: flex-start; flex-direction: column; gap: 8px; } .feedbackColumns { grid-template-columns: 1fr; gap: 22px; } .userCard { align-items: stretch; flex-direction: column; gap: 12px; } }
-   60	@media (max-width: 380px) { .metrics { grid-template-columns: 1fr; } .header { align-items: flex-start; } .header :global(button) { font-size: 11px; } }
-   61	
-   62	.breathLab { max-width: 1180px; margin: 0 auto 22px; padding: clamp(20px, 3vw, 30px); border: 1px solid rgba(189, 183, 225, .2); border-radius: 20px; background: radial-gradient(ellipse at 50% 100%, rgba(113, 155, 179, .12), transparent 52%), linear-gradient(145deg, rgba(36, 40, 61, .9), rgba(20, 25, 40, .95)); }
-   63	.breathIntro { display: flex; align-items: flex-start; gap: 14px; }
-   64	.breathIcon { display: grid; place-items: center; width: 44px; height: 44px; flex: 0 0 auto; border: 1px solid rgba(138, 201, 232, .25); border-radius: 14px; color: #a9d8e8; background: rgba(138, 201, 232, .08); }
-   65	.breathIntro h2 { margin: 8px 0 6px; color: #f0edff; font: 400 clamp(24px, 3vw, 32px)/1.2 Georgia, serif; }
-   66	.breathIntro p { margin: 0; color: #b6b7cb; font-size: 13px; line-height: 1.7; }
-   67	.durationChoices { display: flex; flex-wrap: wrap; gap: 9px; margin: 24px 0 12px; }
-   68	.durationChoices button { padding: 10px 16px; border: 1px solid rgba(189, 183, 225, .2); border-radius: 999px; color: #c8c9dc; background: rgba(255,255,255,.025); cursor: pointer; font: inherit; font-size: 12px; transition: border-color .2s, background .2s, color .2s; }
-   69	.durationChoices button:hover:not(:disabled), .durationChoices .durationActive { border-color: rgba(169, 216, 232, .65); color: #eaf9ff; background: rgba(111, 174, 195, .16); }
-   70	.durationChoices button:disabled { opacity: .55; cursor: not-allowed; }
-   71	.breathPractice { display: flex; align-items: center; flex-direction: column; padding: 22px 12px 8px; text-align: center; }
-   72	.breathOrb { display: grid; place-items: center; width: 142px; height: 142px; margin: 12px 0 22px; padding: 18px; border: 1px solid rgba(169, 216, 232, .45); border-radius: 50%; color: #effbff; background: radial-gradient(circle at 35% 25%, rgba(169,216,232,.35), rgba(91,124,173,.22) 58%, rgba(95,80,146,.2)); box-shadow: 0 0 0 12px rgba(138,201,232,.035), 0 0 48px rgba(138,201,232,.12), inset 0 1px 20px rgba(255,255,255,.06); transform: scale(1); transition: transform 4s ease-in-out, box-shadow 4s ease-in-out, background 1s ease; }
-   73	.breathOrb span { max-width: 100px; font-size: 12px; line-height: 1.5; }
-   74	.breathOrb.inhale { transform: scale(1.23); box-shadow: 0 0 0 18px rgba(138,201,232,.045), 0 0 58px rgba(138,201,232,.2), inset 0 1px 20px rgba(255,255,255,.1); }
-   75	.breathOrb.pause { transform: scale(1.23); transition-duration: 1s; }
-   76	.breathOrb.exhale { transform: scale(.92); transition-duration: 7s; }
-   77	.breathClock { color: #f0edff; font-size: 30px; font-weight: 400; font-variant-numeric: tabular-nums; letter-spacing: .04em; }
-   78	.breathHint { max-width: 430px; min-height: 42px; margin: 10px auto 18px; color: #b6c1d2; font-size: 12px; line-height: 1.75; }
-   79	.breathActions { display: flex; justify-content: center; flex-wrap: wrap; gap: 9px; }
-   80	.breathActions :global(button) { border-radius: 999px; }
-   81	.breathDisclaimer { display: block; max-width: 540px; margin: 20px auto 0; color: #858da6; font-size: 10px; line-height: 1.7; }
-   82	@media (prefers-reduced-motion: reduce) { .breathOrb, .durationChoices button { transition: none; } }
-   83	@media (max-width: 480px) { .breathLab { padding: 19px 14px; } .durationChoices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); } .durationChoices button { padding-inline: 8px; } .breathOrb { width: 126px; height: 126px; } }
-   84	.featureControl { max-width: 1180px; margin: 0 auto 18px; padding: 20px 22px; display: flex; align-items: center; justify-content: space-between; gap: 18px; border: 1px solid rgba(189, 183, 225, .2); border-radius: 16px; background: rgba(23, 26, 41, .78); }
-   85	.featureControl h2 { margin: 7px 0 5px; color: #efedff; font: 400 22px/1.25 Georgia, serif; }
-   86	.featureControl p { margin: 0; color: #b6b7cb; font-size: 12px; line-height: 1.6; }
-   87	.featureControl small { display: block; margin-top: 7px; color: #a9d8c8; font-size: 11px; }
-   88	.featureControl :global(button) { flex: 0 0 auto; }
-   89	@media (max-width: 560px) { .featureControl { align-items: stretch; flex-direction: column; padding: 18px; } .featureControl :global(button) { width: 100%; } }
+.hero p { max-width: 650px; margin: 0; color: #b6b7cb; font-size: 15px; line-height: 1.75; }
+.metrics { max-width: 1180px; margin: 0 auto; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.metric { min-width: 0; padding: 21px; border: 1px solid rgba(189, 183, 225, .17); border-radius: 16px; background: linear-gradient(145deg, rgba(38, 40, 63, .84), rgba(23, 26, 41, .88)); }
+.metricTop { display: flex; justify-content: space-between; align-items: center; gap: 10px; color: #bcbdd0; font-size: 12px; }
+.metricTop svg { flex: 0 0 auto; color: #b7a7f1; }
+.metric > strong { display: block; margin: 20px 0 7px; color: #f5f2ff; font-size: clamp(30px, 3vw, 39px); font-weight: 500; letter-spacing: -.04em; }
+.metric > small { color: #a6a8c0; font-size: 11px; line-height: 1.5; }
+.activityPanel, .retentionPanel { max-width: 1180px; margin: 22px auto 0; padding: clamp(20px, 3vw, 30px); border: 1px solid rgba(189, 183, 225, .17); border-radius: 18px; background: rgba(23, 26, 41, .78); }
+.usersPanel { max-width: 1180px; margin: 22px auto 0; padding: clamp(20px, 3vw, 30px); border: 1px solid rgba(189, 183, 225, .2); border-radius: 18px; background: linear-gradient(145deg, rgba(35, 37, 59, .82), rgba(23, 26, 41, .9)); }
+.userList { display: grid; gap: 10px; }
+.userCard { display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 16px 18px; border: 1px solid rgba(189, 183, 225, .12); border-radius: 13px; background: rgba(255, 255, 255, .025); }
+.userIdentity { display: grid; gap: 5px; min-width: 0; }
+.userIdentity strong { color: #eeeaff; font-size: 13px; font-weight: 600; overflow-wrap: anywhere; }
+.userIdentity > span { color: #aeb0c7; font-size: 12px; overflow-wrap: anywhere; }
+.userMeta { display: grid; gap: 7px; flex: 0 0 auto; color: #999db7; font-size: 10px; }
+.userMeta span { display: flex; align-items: center; gap: 7px; }
+.userMeta svg { color: #b8a8f4; }
+.usersNote { margin: 16px 0 0; color: #9296ae; font-size: 11px; line-height: 1.6; }
+.sectionHeading { display: flex; align-items: end; justify-content: space-between; gap: 16px; margin-bottom: 24px; }
+.sectionHeading h2, .retentionPanel h2 { margin: 8px 0 0; color: #efedff; font-family: Georgia, serif; font-size: 25px; font-weight: 400; }
+.sectionHeading > span { color: #a6a8c0; font-size: 11px; }
+.activityList { display: grid; gap: 16px; }
+.activityRow { display: grid; grid-template-columns: minmax(90px, 130px) minmax(70px, 1fr) 30px minmax(90px, 125px); align-items: center; gap: 14px; color: #c9c9da; font-size: 12px; }
+.activityRow > strong { color: #f0edff; text-align: right; font-weight: 600; }
+.activityRow > small { color: #999bb4; font-size: 10px; text-align: right; }
+.barTrack { height: 8px; overflow: hidden; border-radius: 99px; background: rgba(156, 148, 204, .13); }
+.barTrack i { display: block; height: 100%; min-width: 2px; border-radius: inherit; background: linear-gradient(90deg, #7775c9, #b3a2ed); }
+.retentionPanel { display: flex; align-items: flex-start; gap: 16px; }
+.retentionIcon { display: grid; place-items: center; width: 42px; height: 42px; flex: 0 0 auto; border: 1px solid rgba(173, 162, 238, .28); border-radius: 12px; color: #c4b6ff; }
+.retentionPanel h2 { margin-top: 0; }
+.retentionPanel p { margin: 10px 0 0; color: #b6b7cb; font-size: 13px; line-height: 1.7; }
+.feedbackPanel { max-width: 1180px; margin: 22px auto 0; padding: clamp(20px, 3vw, 30px); border: 1px solid rgba(189, 183, 225, .17); border-radius: 18px; background: rgba(23, 26, 41, .78); }
+.feedbackSummary { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 18px 0 24px; }
+.feedbackSummary > div { padding: 16px; border-radius: 12px; background: rgba(160, 150, 222, .08); }
+.feedbackSummary small { display: block; color: #a6a8c0; font-size: 11px; }
+.feedbackSummary strong { display: block; margin-top: 7px; color: #f0edff; font-size: 26px; font-weight: 500; }
+.feedbackColumns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; }
+.feedbackColumns h3 { margin: 0 0 10px; color: #d9d5f5; font-size: 13px; font-weight: 600; }
+.feedbackLine { display: flex; justify-content: space-between; gap: 12px; padding: 11px 0; border-bottom: 1px solid rgba(189, 183, 225, .12); color: #b6b7cb; font-size: 12px; }
+.feedbackLine strong { color: #eeeaff; }
+.privacy { max-width: 1180px; display: flex; gap: 11px; align-items: flex-start; margin: 22px auto 0; padding: 16px 18px; border: 1px solid rgba(139, 192, 177, .2); border-radius: 12px; color: #a7d4c5; background: rgba(46, 101, 88, .1); }
+.privacy svg { flex: 0 0 auto; margin-top: 2px; }
+.privacy p { margin: 0; color: #b8c9c9; font-size: 12px; line-height: 1.7; }
+.privacy strong { color: #c7e5da; }
+.footer { max-width: 1180px; margin: 20px auto 0; color: #82869f; font-size: 10px; line-height: 1.6; }
+.loading, .empty { padding: 22px 0; color: #a6a8c0; font-size: 13px; }
+.error { max-width: 1180px; margin: 0 auto 20px; padding: 14px 16px; border: 1px solid rgba(225, 148, 161, .3); border-radius: 12px; color: #f0c5ce; background: rgba(120, 42, 61, .18); }
+.spinning { animation: spin 1.4s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (max-width: 760px) { .page { padding: 18px 16px 32px; } .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } .metric { padding: 16px; } .metricTop { align-items: flex-start; font-size: 11px; } .metric > strong { margin-top: 17px; } .activityRow { grid-template-columns: 88px minmax(40px, 1fr) 24px; gap: 9px; } .activityRow > small { grid-column: 2 / 4; text-align: left; margin-top: -5px; } .sectionHeading { align-items: flex-start; flex-direction: column; gap: 8px; } .feedbackColumns { grid-template-columns: 1fr; gap: 22px; } .userCard { align-items: stretch; flex-direction: column; gap: 12px; } }
+@media (max-width: 380px) { .metrics { grid-template-columns: 1fr; } .header { align-items: flex-start; } .header :global(button) { font-size: 11px; } }
+
+.breathLab { max-width: 1180px; margin: 0 auto 22px; padding: clamp(20px, 3vw, 30px); border: 1px solid rgba(189, 183, 225, .2); border-radius: 20px; background: radial-gradient(ellipse at 50% 100%, rgba(113, 155, 179, .12), transparent 52%), linear-gradient(145deg, rgba(36, 40, 61, .9), rgba(20, 25, 40, .95)); }
+.breathIntro { display: flex; align-items: flex-start; gap: 14px; }
+.breathIcon { display: grid; place-items: center; width: 44px; height: 44px; flex: 0 0 auto; border: 1px solid rgba(138, 201, 232, .25); border-radius: 14px; color: #a9d8e8; background: rgba(138, 201, 232, .08); }
+.breathIntro h2 { margin: 8px 0 6px; color: #f0edff; font: 400 clamp(24px, 3vw, 32px)/1.2 Georgia, serif; }
+.breathIntro p { margin: 0; color: #b6b7cb; font-size: 13px; line-height: 1.7; }
+.durationChoices { display: flex; flex-wrap: wrap; gap: 9px; margin: 24px 0 12px; }
+.durationChoices button { padding: 10px 16px; border: 1px solid rgba(189, 183, 225, .2); border-radius: 999px; color: #c8c9dc; background: rgba(255,255,255,.025); cursor: pointer; font: inherit; font-size: 12px; transition: border-color .2s, background .2s, color .2s; }
+.durationChoices button:hover:not(:disabled), .durationChoices .durationActive { border-color: rgba(169, 216, 232, .65); color: #eaf9ff; background: rgba(111, 174, 195, .16); }
+.durationChoices button:disabled { opacity: .55; cursor: not-allowed; }
+.breathPractice { display: flex; align-items: center; flex-direction: column; padding: 22px 12px 8px; text-align: center; }
+.breathOrb { display: grid; place-items: center; width: 142px; height: 142px; margin: 12px 0 22px; padding: 18px; border: 1px solid rgba(169, 216, 232, .45); border-radius: 50%; color: #effbff; background: radial-gradient(circle at 35% 25%, rgba(169,216,232,.35), rgba(91,124,173,.22) 58%, rgba(95,80,146,.2)); box-shadow: 0 0 0 12px rgba(138,201,232,.035), 0 0 48px rgba(138,201,232,.12), inset 0 1px 20px rgba(255,255,255,.06); transform: scale(1); transition: transform 4s ease-in-out, box-shadow 4s ease-in-out, background 1s ease; }
+.breathOrb span { max-width: 100px; font-size: 12px; line-height: 1.5; }
+.breathOrb.inhale { transform: scale(1.23); box-shadow: 0 0 0 18px rgba(138,201,232,.045), 0 0 58px rgba(138,201,232,.2), inset 0 1px 20px rgba(255,255,255,.1); }
+.breathOrb.pause { transform: scale(1.23); transition-duration: 1s; }
+.breathOrb.exhale { transform: scale(.92); transition-duration: 7s; }
+.breathClock { color: #f0edff; font-size: 30px; font-weight: 400; font-variant-numeric: tabular-nums; letter-spacing: .04em; }
+.breathHint { max-width: 430px; min-height: 42px; margin: 10px auto 18px; color: #b6c1d2; font-size: 12px; line-height: 1.75; }
+.breathActions { display: flex; justify-content: center; flex-wrap: wrap; gap: 9px; }
+.breathActions :global(button) { border-radius: 999px; }
+.breathDisclaimer { display: block; max-width: 540px; margin: 20px auto 0; color: #858da6; font-size: 10px; line-height: 1.7; }
+@media (prefers-reduced-motion: reduce) { .breathOrb, .durationChoices button { transition: none; } }
+@media (max-width: 480px) { .breathLab { padding: 19px 14px; } .durationChoices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); } .durationChoices button { padding-inline: 8px; } .breathOrb { width: 126px; height: 126px; } }
+.featureControl { max-width: 1180px; margin: 0 auto 18px; padding: 20px 22px; display: flex; align-items: center; justify-content: space-between; gap: 18px; border: 1px solid rgba(189, 183, 225, .2); border-radius: 16px; background: rgba(23, 26, 41, .78); }
+.featureControl h2 { margin: 7px 0 5px; color: #efedff; font: 400 22px/1.25 Georgia, serif; }
+.featureControl p { margin: 0; color: #b6b7cb; font-size: 12px; line-height: 1.6; }
+.featureControl small { display: block; margin-top: 7px; color: #a9d8c8; font-size: 11px; }
+.featureControl :global(button) { flex: 0 0 auto; }
+@media (max-width: 560px) { .featureControl { align-items: stretch; flex-direction: column; padding: 18px; } .featureControl :global(button) { width: 100%; } }
