@@ -202,4 +202,49 @@
  color:#3b302d;
 }
 .morning .modalLead,.afternoon .modalLead,.morning .noteLabel,.afternoon .noteLabel{color:#625b57}
-... (output capped at 40000 chars — continue with read_file path: "pages/_index.module.css" offset: 205)
+.morning .modal textarea,.afternoon .modal textarea{background:#fffdf9;color:#3b302d;border-color:#806b5455}
+.morning .modal textarea::placeholder,.afternoon .modal textarea::placeholder{color:#76675f}
+@media(prefers-reduced-motion:reduce){
+ .app :is(.header,.heroText,.heroMeta,.sectionHeading,.journalCard,.saveRow,.savedBanner,.privacyNote,.actionCard,.reflectionStep,.historyChart,.historyRecords article,.savedReflections article,.modal,.historyDay,.axisFeedbackList>section,.exploratoryPanel,.journalCard textarea,.reflectionStep textarea,.modal textarea,.answerScale button,.unsureButton,.durationChoices button,.emergencyButtons a){transition:none!important}
+}
+
+/* Contraste por período: navegação acompanha a paleta ativa. */
+.app{--nav-accent:#e53170;--nav-accent-ink:#fff;--nav-secondary:#1d1b26;--nav-secondary-ink:#f7f3f5;--nav-secondary-border:#ffffff35}
+.morning{--nav-accent:#9a5638;--nav-accent-ink:#fff;--nav-secondary:#fffaf4;--nav-secondary-ink:#493a33;--nav-secondary-border:#806b5466}
+.afternoon{--nav-accent:#286f78;--nav-accent-ink:#fff;--nav-secondary:#f8fbfa;--nav-secondary-ink:#293b40;--nav-secondary-border:#536d7466}
+.sunset{--nav-accent:#d88782;--nav-accent-ink:#251b2a;--nav-secondary:#3c2939;--nav-secondary-ink:#fff1e9;--nav-secondary-border:#f2b0a666}
+.night{--nav-accent:#aeb6ff;--nav-accent-ink:#101321;--nav-secondary:#20243a;--nav-secondary-ink:#e9edff;--nav-secondary-border:#a6b4ff55}
+.app .modalActions{align-items:center}
+.app .modalActions>button{min-height:46px;font-weight:650}
+.app .modalActions>button:first-child{background:var(--nav-secondary)!important;color:var(--nav-secondary-ink)!important;border:1px solid var(--nav-secondary-border)!important;box-shadow:none}
+.app .modalActions>button:last-child{background:var(--nav-accent)!important;color:var(--nav-accent-ink)!important;border:1px solid var(--nav-accent)!important;box-shadow:0 4px 12px color-mix(in srgb,var(--nav-accent) 22%,transparent)}
+.app .modalActions>button:disabled{opacity:.45}
+.app .modalActions>button:focus-visible{outline:3px solid var(--text);outline-offset:3px}
+.morning .modalLead,.afternoon .modalLead,.morning .noteLabel,.afternoon .noteLabel{color:#554942}
+.morning .modal h2,.afternoon .modal h2{color:#352b27}
+.morning .historyChart>p,.afternoon .historyChart>p,.morning .historyRecords article p,.afternoon .historyRecords article p{color:#554942}
+.morning .latestScore strong,.afternoon .latestScore strong,.morning .axisFeedbackHeading strong,.afternoon .axisFeedbackHeading strong{color:#352b27}
+.morning .axisFeedbackHeading b,.afternoon .axisFeedbackHeading b{color:#8f4e39}
+.morning .axisFeedbackList section>small,.afternoon .axisFeedbackList section>small{color:#493f39}
+.morning .historyChartItem>span,.afternoon .historyChartItem>span{color:#352b27}
+.morning .historyChartItem>small,.afternoon .historyChartItem>small{color:#554942}
+.morning .sectionProgress,.afternoon .sectionProgress{color:#493a33;border-color:#806b5455}
+.morning .syncTag,.afternoon .syncTag{color:#554942}
+.morning .footer p,.afternoon .footer p{color:#554942}
+.morning .footer p strong,.afternoon .footer p strong{color:#352b27}
+@media(max-width:680px){.app .modalActions{gap:.6rem}.app .modalActions>button{flex:1;white-space:normal;padding-inline:.65rem}}
+/* Uma cena para guardar — três pilares editoriais em ciclo de 30 dias */
+.pillarIntro{display:flex;align-items:flex-start;gap:1rem;margin:-.25rem 0 1.25rem;padding:1rem 1.1rem;border:1px solid #ffffff18;border-radius:12px;background:linear-gradient(110deg,#7f5af018,#e5317008)}
+.pillarIntro>span{flex-shrink:0;color:#f2b0ca;font-family:'DM Mono',monospace;font-size:.66rem;letter-spacing:.1em;padding:.45rem .6rem;border:1px solid #eaa2bd44;border-radius:7px}
+.pillarIntro p{margin:0;color:var(--muted);font-size:.78rem;line-height:1.65}
+.muralGrid{grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch;gap:16px}
+.sceneCard{min-height:390px;aspect-ratio: .78;justify-content:flex-end;background-position:center;background-size:cover;padding:1.15rem}
+.sceneEmotion{top:1rem;left:1rem;font-size:.62rem;letter-spacing:.14em;padding:.48rem .7rem}
+.sceneContent{display:flex;flex-direction:column;align-items:flex-start;gap:.8rem;position:relative;z-index:1}
+.sceneContent h3{margin:0;color:#fff;font-family:'Newsreader',serif;font-size:clamp(1.45rem,2.2vw,2rem);font-weight:400;line-height:1.08;text-wrap:balance;text-shadow:0 2px 12px #000b}
+.sceneContent>p{margin:0;color:#fff!important;font-family:'DM Sans',sans-serif!important;font-size:clamp(.82rem,1.1vw,.95rem)!important;font-weight:600!important;line-height:1.55!important;text-shadow:0 2px 8px #000!important}
+.sceneReflection{display:flex;flex-direction:column;gap:.35rem;padding:.75rem .8rem;border-left:2px solid #eaa2bd;background:#0b0a12a8;border-radius:0 8px 8px 0;color:#f1eaf1;font-size:.74rem;line-height:1.55}
+.sceneReflection span{color:#f3b4cd;font-family:'DM Mono',monospace;font-size:.55rem;letter-spacing:.12em}
+.sceneContent .saveScene{margin-top:.1rem;background:#0b0a12d9}
+@media(max-width:900px){.muralGrid{grid-template-columns:repeat(2,minmax(0,1fr))}.sceneCard{min-height:360px}}
+@media(max-width:680px){.pillarIntro{gap:.65rem;padding:.8rem;flex-direction:column}.muralGrid{grid-template-columns:1fr;gap:12px}.sceneCard{min-height:430px;aspect-ratio:4/5;padding:1rem}.sceneContent{gap:.7rem}.sceneContent h3{font-size:1.8rem}.sceneContent>p{font-size:.9rem!important}.sceneReflection{font-size:.78rem}}
