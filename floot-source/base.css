@@ -1,0 +1,45 @@
+@import url(https://fonts.googleapis.com/css2?family=Newsreader:wght@400;500;600&display=swap);
+@import url(https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap);
+:root {
+  /* Overlay layers */
+  --z-overlay: 400;
+  --z-spotlight: 1000; /* Tutorial spotlights/guided help */
+  /* System layers */
+  --z-critical: 2000; /* Critical system notifications */
+  /* spacing */
+   10	  --spacing-1: 0.25rem;
+   11	  --spacing-2: 0.5rem;
+   12	  --spacing-3: 0.75rem;
+   13	  --spacing-4: 1rem;
+   14	  --spacing-6: 1.5rem;
+   15	  --spacing-8: 2rem;
+   16	  --spacing-12: 3rem;
+   17	  --spacing-16: 4rem;
+   18	  --spacing-20: 5rem;
+   19	}
+   20	:root {
+   21	  --background: #101522; --foreground: #edf0fa;
+   22	  --surface: #171e2e; --surface-foreground: #edf0fa;
+   23	  --sidebar: #141b2b; --sidebar-foreground: #edf0fa;
+   24	  --card: #1b2436; --card-foreground: #edf0fa;
+   25	  --popup: #222c40; --popup-foreground: #edf0fa;
+   26	  --primary: #9b9bf7; --primary-foreground: #11152a;
+   27	  --secondary: #2a3851; --secondary-foreground: #edf0fa;
+   28	  --accent: #8ac9e8; --accent-foreground: #101522;
+   29	  --muted: #252e42; --muted-foreground: #aab5cc;
+   30	  --success: #8dcbb5; --success-foreground: #101522;
+   31	  --error: #e59aab; --error-foreground: #101522;
+   32	  --warning: #e9c58b; --warning-foreground: #101522;
+   33	  --info: #8ac9e8; --info-foreground: #101522; --info-hover: #a4d9ef; --info-active: #70b9dc;
+   34	  --border: #303b52;
+   35	  --font-family-base: "DM Sans", system-ui, sans-serif;
+   36	  --font-family-display: "Newsreader", Georgia, serif;
+   37	  --font-family-heading: "Newsreader", Georgia, serif;
+   38	  --font-family-monospace: ui-monospace, monospace;
+   39	  --font-family-cursive: "Newsreader", Georgia, serif;
+   40	  --shadow: 0 5px 18px #05091430; --shadow-md: 0 12px 32px #05091440; --shadow-lg: 0 18px 50px #05091455; --shadow-focus: 0 0 0 3px #9b9bf755;
+   41	  --radius-sm: 0.4rem; --radius: 0.7rem; --radius-md: 1rem; --radius-lg: 1.4rem; --radius-full: 9999px;
+   42	  --animation-duration-fast: 150ms; --animation-duration-normal: 250ms; --animation-duration-slow: 350ms;
+   43	  --chart-color-1: #9b9bf7; --chart-color-2: #8ac9e8; --chart-color-3: #8dcbb5; --chart-color-4: #e9c58b; --chart-color-5: #c1a5df;
+   44	}
+   45	.dark {}
