@@ -1,0 +1,367 @@
+import { createClient } from "npm:@supabase/supabase-js@2.57.4";
+import bcrypt from "npm:bcryptjs@3.0.3";
+import superjson from "npm:superjson@2.2.2";
+
+const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
+const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+const db = createClient(supabaseUrl, serviceKey, {
+  auth: { autoRefreshToken: false, persistSession: false },
+});
+
+const COOKIE = "entrelinhas_session";
+const SESSION_SECONDS = 60 * 60 * 24 * 30;
+const allowedOrigins = new Set([
+  "https://localhost",
+  "http://localhost",
+  "capacitor://localhost",
+  "http://localhost:5173",
+  "http://127.0.0.1:5173",
+]);
+
+function headersFor(request: Request): Headers {
+  const headers = new Headers({
+    "Content-Type": "application/json",
+    "Cache-Control": "no-store",
+    "Access-Control-Allow-Credentials": "true",
+    "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+    "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+    "Vary": "Origin",
+  });
+  const origin = request.headers.get("origin");
+  if (origin && allowedOrigins.has(origin)) headers.set("Access-Control-Allow-Origin", origin);
+  return headers;
+}
+
+function json(request: Request, body: unknown, status = 200, cookie?: string): Response {
+  const headers = headersFor(request);
+  if (cookie) headers.append("Set-Cookie", cookie);
+  return new Response(superjson.stringify(body), { status, headers });
+}
+
+function cookieValue(request: Request, name: string): string | null {
+  const raw = request.headers.get("cookie") ?? "";
+  const item = raw.split(";").map((part) => part.trim()).find((part) => part.startsWith(name + "="));
+  return item ? decodeURIComponent(item.slice(name.length + 1)) : null;
+}
+
+function randomSessionId(): string {
+  const bytes = new Uint8Array(32);
+  crypto.getRandomValues(bytes);
+  return Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
+}
+
+function sessionCookie(id: string): string {
+  return `${COOKIE}=${encodeURIComponent(id)}; HttpOnly; Secure; SameSite=None; Path=/; Max-Age=${SESSION_SECONDS}`;
+}
+
+function clearCookie(): string {
+  return `${COOKIE}=; HttpOnly; Secure; SameSite=None; Path=/; Max-Age=0`;
+}
+
+async function currentUser(request: Request): Promise<{ user: any; session: any } | null> {
+  const id = cookieValue(request, COOKIE);
+  if (!id) return null;
+  const { data: session } = await db.from("sessions")
+    .select("id,user_id,created_at,last_accessed,expires_at")
+    .eq("id", id)
+    .gt("expires_at", new Date().toISOString())
+    .maybeSingle();
+  if (!session) return null;
+  const { data: user } = await db.from("users")
+    .select("id,email,display_name,avatar_url,role")
+    .eq("id", session.user_id)
+    .maybeSingle();
+  if (!user) return null;
+  return { user, session };
+}
+
+function userDto(user: any) {
+  return {
+    id: Number(user.id),
+    email: user.email,
+    displayName: user.display_name,
+    avatarUrl: user.avatar_url ?? null,
+    role: user.role,
+  };
+}
+
+async function createSession(request: Request, user: any): Promise<Response> {
+  const id = randomSessionId();
+  const now = new Date();
+  const expires = new Date(now.getTime() + SESSION_SECONDS * 1000);
+  const { error } = await db.from("sessions").insert({
+    id,
+    user_id: user.id,
+    created_at: now.toISOString(),
+    last_accessed: now.toISOString(),
+    expires_at: expires.toISOString(),
+  });
+  if (error) throw error;
+  return json(request, { user: userDto(user) }, 200, sessionCookie(id));
+}
+
+async function login(request: Request): Promise<Response> {
+  const body = superjson.parse(await request.text()) as { email?: string; password?: string };
+  const email = String(body.email ?? "").trim().toLowerCase();
+  const password = String(body.password ?? "");
+  if (!email || !password) return json(request, { message: "Informe seu e-mail e sua senha." }, 400);
+
+  const since = new Date(Date.now() - 15 * 60 * 1000).toISOString();
+  const { count } = await db.from("login_attempts")
+    .select("id", { count: "exact", head: true })
+    .eq("email", email).eq("success", false).gte("attempted_at", since);
+  if ((count ?? 0) >= 5) {
+    return json(request, { message: "Muitas tentativas. Aguarde 15 minutos e tente novamente." }, 429);
+  }
+
+  const { data: user } = await db.from("users")
+    .select("id,email,display_name,avatar_url,role")
+    .ilike("email", email).maybeSingle();
+  const { data: passwordRow } = user
+    ? await db.from("user_passwords").select("password_hash").eq("user_id", user.id).maybeSingle()
+    : { data: null };
+  const valid = !!(user && passwordRow?.password_hash && await bcrypt.compare(password, passwordRow.password_hash));
+
+  await db.from("login_attempts").insert({ email, success: valid, attempted_at: new Date().toISOString() });
+  if (!valid) return json(request, { message: "E-mail ou senha inválidos." }, 401);
+
+  await db.from("login_attempts").delete().eq("email", email).eq("success", false);
+  return await createSession(request, user);
+}
+
+async function register(request: Request): Promise<Response> {
+  const body = superjson.parse(await request.text()) as { email?: string; password?: string; displayName?: string };
+  const email = String(body.email ?? "").trim().toLowerCase();
+  const password = String(body.password ?? "");
+  const displayName = String(body.displayName ?? "").trim();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || password.length < 8 || !displayName) {
+    return json(request, { message: "Informe nome, e-mail válido e senha com pelo menos 8 caracteres." }, 400);
+  }
+  const { data: existing } = await db.from("users").select("id").ilike("email", email).maybeSingle();
+  if (existing) return json(request, { message: "Este e-mail já possui uma conta." }, 409);
+
+  const passwordHash = await bcrypt.hash(password, 10);
+  const { data: user, error } = await db.from("users")
+    .insert({ email, display_name: displayName, role: "user" })
+    .select("id,email,display_name,avatar_url,role").single();
+  if (error || !user) return json(request, { message: "Não foi possível criar sua conta." }, 400);
+
+  const { error: passwordError } = await db.from("user_passwords")
+    .insert({ user_id: user.id, password_hash: passwordHash });
+  if (passwordError) {
+    await db.from("users").delete().eq("id", user.id);
+    return json(request, { message: "Não foi possível proteger a senha da conta." }, 500);
+  }
+  await db.from("wellbeing_preferences").insert({ user_id: user.id }).select();
+  return await createSession(request, user);
+}
+
+async function session(request: Request): Promise<Response> {
+  const current = await currentUser(request);
+  if (!current) return json(request, { error: "Not authenticated" }, 401);
+  await db.from("sessions").update({ last_accessed: new Date().toISOString() }).eq("id", current.session.id);
+  return json(request, { user: userDto(current.user) });
+}
+
+async function logout(request: Request): Promise<Response> {
+  const id = cookieValue(request, COOKIE);
+  if (id) await db.from("sessions").delete().eq("id", id);
+  return json(request, { success: true }, 200, clearCookie());
+}
+
+async function requireUser(request: Request) {
+  const current = await currentUser(request);
+  return current;
+}
+
+function exploratoryIndex(answers: number[]) {
+  const axes = {
+    disposicao: [1],
+    energia: [6],
+    sentido: [9],
+    resiliencia: [3, 4],
+    vinculos: [8],
+  } as const;
+  const points = (value: number) => Math.round(((Math.max(1, Math.min(5, value)) - 1) / 4) * 100);
+  const result: Record<string, number | null> = {};
+  for (const [axis, questions] of Object.entries(axes)) {
+    const values = questions.map((n) => answers[n - 1]).filter((v) => Number.isFinite(v) && v >= 1 && v <= 5).map(points);
+    result[axis] = values.length ? Math.round(values.reduce((a, b) => a + b, 0) / values.length) : null;
+  }
+  const values = Object.values(result).filter((v): v is number => v !== null);
+  return {
+    indiceGeral: values.length ? Math.round(values.reduce((a, b) => a + b, 0) / values.length) : null,
+    eixos: result,
+    aviso: "Este índice é apenas para reflexão pessoal-exploratória; não é avaliação clínica oficial da OMS/WHO-5 e não substitui atendimento profissional.",
+    versaoMapa: "exploratorio-v2-2026-11-27",
+  };
+}
+
+async function entriesGet(request: Request): Promise<Response> {
+  const current = await requireUser(request);
+  if (!current) return json(request, { error: "Entre na sua conta para acessar seus registros." }, 401);
+  const [entryResult, prefResult] = await Promise.all([
+    db.from("wellbeing_entries").select("*").eq("user_id", current.user.id).order("entry_date", { ascending: false }).limit(365),
+    db.from("wellbeing_preferences").select("reminder_enabled,reminder_time,timezone").eq("user_id", current.user.id).maybeSingle(),
+  ]);
+  if (entryResult.error) throw entryResult.error;
+  const entries = (entryResult.data ?? []).map((row: any) => ({
+    id: String(row.id),
+    entryDate: String(row.entry_date).slice(0, 10),
+    dailyAnswers: row.daily_answers ?? [],
+    reflectionNote: row.reflection_note ?? "",
+    who5Answers: row.who5_answers ?? null,
+    who5RawScore: row.who5_raw_score ?? null,
+    who5PercentScore: row.who5_percent_score ?? null,
+    resultadoWho5: row.resultado_who5 ?? null,
+  }));
+  const pref = prefResult.data;
+  return json(request, {
+    entries,
+    preferences: pref ? {
+      reminderEnabled: pref.reminder_enabled,
+      reminderTime: pref.reminder_time,
+      timezone: pref.timezone,
+    } : { reminderEnabled: true, reminderTime: "20:00", timezone: "America/Sao_Paulo" },
+  });
+}
+
+async function entriesPost(request: Request): Promise<Response> {
+  const current = await requireUser(request);
+  if (!current) return json(request, { error: "Sua sessão expirou. Entre novamente." }, 401);
+  const input = superjson.parse(await request.text()) as any;
+  const answers = input.dailyAnswers;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(input.entryDate ?? "")) ||
+      !Array.isArray(answers) || answers.length !== 10 ||
+      answers.some((v: unknown) => !Number.isInteger(v) || Number(v) < 0 || Number(v) > 5) ||
+      String(input.reflectionNote ?? "").length > 4000) {
+    return json(request, { error: "Confira a data e as dez respostas antes de salvar." }, 400);
+  }
+  const { data: previous } = await db.from("wellbeing_entries")
+    .select("who5_answers,who5_raw_score,who5_percent_score")
+    .eq("user_id", current.user.id).eq("entry_date", input.entryDate).maybeSingle();
+  const who5 = input.who5Answers ?? previous?.who5_answers ?? null;
+  const raw = Array.isArray(who5) ? who5.reduce((sum: number, value: number) => sum + value, 0) : previous?.who5_raw_score ?? null;
+  const percent = raw === null ? null : raw * 4;
+  const resultado = {
+    ...exploratoryIndex(answers),
+    dataCalculo: new Date().toISOString(),
+    versaoQuestionario: "v2",
+    questionSnapshot: input.questionSnapshot ?? null,
+    tipoCalculo: "registro-novo",
+  };
+  const { error } = await db.from("wellbeing_entries").upsert({
+    user_id: current.user.id,
+    entry_date: input.entryDate,
+    daily_answers: answers,
+    reflection_note: String(input.reflectionNote ?? "").trim(),
+    who5_answers: who5,
+    who5_raw_score: raw,
+    who5_percent_score: percent,
+    resultado_who5: resultado,
+    updated_at: new Date().toISOString(),
+  }, { onConflict: "user_id,entry_date" });
+  if (error) throw error;
+  await db.from("wellbeing_preferences").upsert({ user_id: current.user.id }, { onConflict: "user_id", ignoreDuplicates: true });
+  return json(request, { success: true, who5RawScore: raw, who5PercentScore: percent });
+}
+
+async function reflectionsGet(request: Request): Promise<Response> {
+  const current = await requireUser(request);
+  if (!current) return json(request, { error: "Sua sessão expirou. Entre novamente." }, 401);
+  const { data, error } = await db.from("wellbeing_reflections").select("*")
+    .eq("user_id", current.user.id).order("entry_date", { ascending: false }).limit(365);
+  if (error) throw error;
+  return json(request, { reflections: (data ?? []).map((row: any) => ({
+    entryDate: String(row.entry_date).slice(0, 10),
+    emotion: row.emotion,
+    situation: row.situation,
+    thought: row.thought,
+    nextAction: row.next_action,
+    updatedAt: row.updated_at,
+  })) });
+}
+
+async function reflectionsPost(request: Request): Promise<Response> {
+  const current = await requireUser(request);
+  if (!current) return json(request, { error: "Sua sessão expirou. Entre novamente." }, 401);
+  const input = superjson.parse(await request.text()) as any;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(input.entryDate ?? "")) ||
+      !["compreender", "agir", "completa"].includes(input.section ?? "completa")) {
+    return json(request, { error: "Confira a data e a seção da reflexão." }, 400);
+  }
+  const { data: old } = await db.from("wellbeing_reflections").select("*")
+    .eq("user_id", current.user.id).eq("entry_date", input.entryDate).maybeSingle();
+  const section = input.section ?? "completa";
+  const values = {
+    user_id: current.user.id,
+    entry_date: input.entryDate,
+    emotion: input.emotion ?? old?.emotion ?? "",
+    situation: section === "agir" ? (old?.situation ?? "") : (input.situation ?? ""),
+    thought: section === "agir" ? (old?.thought ?? "") : (input.thought ?? ""),
+    next_action: section === "compreender" ? (old?.next_action ?? "") : (input.nextAction ?? ""),
+    updated_at: new Date().toISOString(),
+  };
+  const { error } = await db.from("wellbeing_reflections").upsert(values, { onConflict: "user_id,entry_date" });
+  if (error) throw error;
+  return json(request, { success: true });
+}
+
+async function breathingGet(request: Request): Promise<Response> {
+  const { data } = await db.from("app_feature_flags").select("enabled").eq("feature_key", "breathing_pause").maybeSingle();
+  return json(request, { enabled: data?.enabled ?? true });
+}
+
+async function breathingPost(request: Request): Promise<Response> {
+  const current = await requireUser(request);
+  if (!current) return json(request, { error: "Entre na sua conta administrativa." }, 401);
+  if (current.user.role !== "admin") return json(request, { error: "Somente administradores podem alterar essa ferramenta." }, 403);
+  const body = await request.json() as { enabled?: unknown };
+  if (typeof body.enabled !== "boolean") return json(request, { error: "Informe se a ferramenta deve ficar habilitada." }, 400);
+  const { error } = await db.from("app_feature_flags").upsert({
+    feature_key: "breathing_pause",
+    enabled: body.enabled,
+    updated_at: new Date().toISOString(),
+  }, { onConflict: "feature_key" });
+  if (error) throw error;
+  return json(request, { enabled: body.enabled });
+}
+
+async function clearEntries(request: Request): Promise<Response> {
+  const current = await requireUser(request);
+  if (!current) return json(request, { error: "Entre novamente para apagar seus registros." }, 401);
+  const { error } = await db.from("wellbeing_entries").delete().eq("user_id", current.user.id);
+  if (error) throw error;
+  return json(request, { success: true });
+}
+
+async function handle(request: Request): Promise<Response> {
+  if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: headersFor(request) });
+  const pathname = new URL(request.url).pathname;
+  const route = pathname
+    .replace(/^\/functions\/v1\/entrelinhas-api\/?/, "")
+    .replace(/^\/entrelinhas-api\/?/, "")
+    .replace(/^\/+/, "");
+  try {
+    if (route === "auth/login_with_password" && request.method === "POST") return await login(request);
+    if (route === "auth/register_with_password" && request.method === "POST") return await register(request);
+    if (route === "auth/session" && request.method === "GET") return await session(request);
+    if (route === "auth/logout" && request.method === "POST") return await logout(request);
+    if (route === "auth/request_password_reset" && request.method === "POST") return json(request, { message: "A recuperação de senha será ativada após configurar o envio seguro de e-mails." }, 503);
+    if (route === "auth/reset_password" && request.method === "POST") return json(request, { message: "A recuperação de senha ainda não está configurada." }, 503);
+    if (route === "wellbeing_entries" && request.method === "GET") return await entriesGet(request);
+    if (route === "wellbeing_entries" && request.method === "POST") return await entriesPost(request);
+    if (route === "wellbeing_reflections" && request.method === "GET") return await reflectionsGet(request);
+    if (route === "wellbeing_reflections" && request.method === "POST") return await reflectionsPost(request);
+    if (route === "wellbeing_clear" && request.method === "POST") return await clearEntries(request);
+    if (route === "breathing_feature" && request.method === "GET") return await breathingGet(request);
+    if (route === "breathing_feature" && request.method === "POST") return await breathingPost(request);
+    if (route === "wellbeing_admin" && request.method === "GET") return json(request, { error: "Painel administrativo ainda não foi migrado." }, 501);
+    return json(request, { error: "Endpoint não encontrado." }, 404);
+  } catch (error) {
+    console.error("Entrelinhas API error", error instanceof Error ? error.message : "unknown");
+    return json(request, { error: "Não foi possível concluir a operação. Tente novamente." }, 500);
+  }
+}
+
+Deno.serve(handle);
