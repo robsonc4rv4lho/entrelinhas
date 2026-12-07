@@ -10,8 +10,8 @@ async function normalize(directory) {
     }
     if (!/\.(?:tsx?|css|json|md|xml|plist)$/.test(entry.name)) continue;
     const before = await readFile(path, "utf8");
-    // Floot's read_files export prefixes lines 10+ with a source line number.
-    const after = before.replace(/^[ \t]*\d+\t/gm, "");
+    // Floot's source export prefixes numbered lines; blank numbered lines have no tab.
+    const after = before.replace(/^[ \t]*\d+(?:\t|$)/gm, "");
     if (after !== before) await writeFile(path, after);
   }
 }
