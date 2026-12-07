@@ -1,21 +1,26 @@
 # Espelhamento do código original — Entrelinhas
 
-Este diretório contém uma cópia de trabalho do código-fonte lido do projeto Floot original (projeto de origem: Entrelinhas).
+## Estado verificado em 07/12/2026
 
-## Estado desta cópia
+- 82 arquivos do código Floot espelhados em `floot-source/`.
+- Páginas principais, estilos, autenticação, endpoints centrais e helpers já estão presentes.
+- 15 componentes adicionais foram incorporados em três commits recentes.
+- O repositório ainda não contém projeto Android Gradle (`settings.gradle`, `build.gradle` ou módulo `app/`).
+- Ainda não é possível gerar um APK independente a partir deste repositório.
 
-- Páginas principais copiadas: login, diário e painel administrativo.
-- Estilos das páginas principais copiados.
-- Contexto de autenticação, tipos de usuário, esquema Kysely e helpers de sessão copiados.
-- Endpoints de login, cadastro, sessão, logout, check-ins e reflexões copiados.
-- Componentes de autenticação, navegação protegida, botão e gráfico copiados.
-- Helpers de tema, push e cálculo exploratório WHO-5 copiados.
-- Dependências registradas em `static/__dev/dependencies.json`.
+## Próximas etapas
 
-## Importante
+1. Completar o espelhamento dos componentes realmente importados pelas páginas principais e dos assets usados.
+2. Mapear e substituir as chamadas de banco, autenticação, sessão, CDN e notificações que dependem do runtime Floot.
+3. Implementar a camada de servidor segura para Supabase; nunca colocar chave secreta ou service_role no APK.
+4. Adicionar o projeto Android/Capacitor ou a estrutura nativa mínima compatível com a aplicação web.
+5. Configurar compilação automatizada e validar instalação, login, registros, histórico, relatórios, imagens e temas.
 
-Esta é uma cópia-fonte de referência, não um aplicativo Android independente pronto para compilar. Ainda existem dependências do runtime Floot, arquivos auxiliares, componentes, endpoints e assets que precisam ser migrados. Os caminhos de imagem `/_cdn/static/...` ainda apontam para o CDN original.
+## Segurança e preservação
 
-Não foram copiados dados pessoais, hashes de senha, sessões ou registros de usuários. O banco original permanece intacto.
+- O app publicado e o banco original Floot permanecem intactos.
+- Nenhum dado pessoal, hash de senha, sessão ou registro de usuário foi copiado para o GitHub.
+- A migração de dados só deve ocorrer após backup, contagem e validação de integridade.
+- Os caminhos `/_cdn/static/...` ainda precisam ser migrados para armazenamento independente.
 
-A migração para Supabase deve preservar o contrato funcional das telas e endpoints, com autenticação segura e políticas RLS revisadas. A chave publishable é pública, mas não substitui políticas RLS. Nunca colocar uma chave `sb_secret_` ou `service_role` no APK.
+Esta cópia é uma base de migração, não um aplicativo Android independente pronto para compilar.

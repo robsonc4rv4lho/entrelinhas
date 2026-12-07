@@ -4,7 +4,8 @@ Este repositório está sendo preparado para que o Entrelinhas deixe de depender
 
 ## Estado
 - [x] Estrutura SQL inicial criada a partir do esquema real do banco atual.
-- [ ] Criar projeto Supabase e executar a migração SQL.
+- [x] Projeto Supabase `entrelinhas-prod` criado (referência `qwzbzwxzczckkwgqyhzi`, região West US/Oregon).
+- [x] Migração SQL executada; verificação confirmou 11 tabelas com RLS habilitado.
 - [ ] Implementar e publicar Edge Functions de autenticação e dados.
 - [ ] Migrar dados e imagens com validação e cópia de segurança.
 - [ ] Conectar o cliente Android e remover o gate nativo do Floot.
@@ -25,9 +26,9 @@ Este repositório está sendo preparado para que o Entrelinhas deixe de depender
 A publishable key é apropriada para o app Android; ela não substitui as regras RLS. A chave secreta (`sb_secret_`) é exclusivamente de servidor e nunca deve ser colocada no APK, no código-fonte ou enviada pelo chat.
 
 ## O que enviar para continuar
-Envie aqui somente:
-- Project URL (formato `https://....supabase.co`)
-- Publishable key (começa com `sb_publishable_`)
+Configuração já fornecida pelo mantenedor:
+- Project URL: `https://qwzbzwxzczckkwgqyhzi.supabase.co`
+- Publishable key: configurada/fornecida em conversa (não precisa reenviar).
 
 Não envie:
 - senha do banco;
