@@ -46,6 +46,16 @@ jobs:
       - name: Generate native Android project
         run: npx cap add android
 
+      - name: Apply Entrelinhas launcher icon
+        run: |
+          for density in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
+            mkdir -p "android/app/src/main/res/mipmap-$density"
+            cp assets/entrelinhas-icon.jpg "android/app/src/main/res/mipmap-$density/ic_launcher.jpg"
+            cp assets/entrelinhas-icon.jpg "android/app/src/main/res/mipmap-$density/ic_launcher_round.jpg"
+          done
+          rm -f android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
+          rm -f android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
+
       - name: Sync local bundle into Android
         run: npx cap sync android
 
