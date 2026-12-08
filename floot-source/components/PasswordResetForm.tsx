@@ -95,7 +95,7 @@ import {
    95	          <p className={styles.intro}>
    96	            Informe o e-mail da sua conta. Enviaremos um código para você escolher uma nova senha.
    97	          </p>
-   98	          {error && <div className={styles.errorMessage}>{error}</div>}
+   98	          {error && <div className={styles.errorMessage} role="alert" aria-live="assertive">{error}</div>}
    99	          <FormItem name="email">
   100	            <FormLabel>E-mail</FormLabel>
   101	            <FormControl>
