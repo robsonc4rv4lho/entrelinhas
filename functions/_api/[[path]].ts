@@ -11,7 +11,9 @@ export const onRequest = async ({
   const incoming = new URL(request.url);
   const rawPath = params.path;
   const path = Array.isArray(rawPath) ? rawPath.join("/") : rawPath ?? "";
-  if (!path) return new Response("Not found", { status: 404 });
+  if (!path || !path.split("/").every((part) => /^[a-zA-Z0-9_-]+$/.test(part))) {
+    return new Response("Not found", { status: 404 });
+  }
 
   const headers = new Headers(request.headers);
   headers.delete("host");
