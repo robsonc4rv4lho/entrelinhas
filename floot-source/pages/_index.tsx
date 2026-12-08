@@ -135,6 +135,7 @@ function EntrelinhasApp() {
     return scenes.map((scene) => ({ ...scene, id: `${scene.id}-ciclo-${cycle + 1}`, quote: scene.cycles[edition][0], reflection: scene.cycles[edition][1] }));
   }, [today]);
   const firstName = authState.type === "authenticated" ? authState.user.displayName.trim().split(/\s+/)[0] : "";
+  const localDraftKey = authState.type === "authenticated" ? `entrelinhas-ui-v1:${authState.user.id}` : null;
   const answeredCount = answers.filter((v, i) => v > 0 || unsure[i]).length;
   const complete = answeredCount >= 5;
   const todayEntry = entries.find((entry) => entry.entryDate === today);
@@ -174,8 +175,15 @@ function EntrelinhasApp() {
   }, []);
 
   useEffect(() => {
+    if (!localDraftKey) return;
+    setFavoritesLoaded(false);
+    setAnswers(Array(10).fill(0));
+    setUnsure(Array(10).fill(false));
+    setNote("");
+    setFavorites([]);
+    setLegacyFavoritePositions([]);
     try {
-      const raw = localStorage.getItem("entrelinhas-ui-v1");
+      const raw = localStorage.getItem(localDraftKey);
       if (raw) {
         const data = JSON.parse(raw) as { date?: string; answers?: number[]; unsure?: boolean[]; note?: string; favorites?: Array<string | number> };
         if (data.date === today) { if (data.answers?.length === 10) setAnswers(data.answers); if (data.unsure?.length === 10) setUnsure(data.unsure); setNote(data.note ?? ""); }
@@ -199,12 +207,12 @@ function EntrelinhasApp() {
       if (reflection) { setEmotion(reflection.emotion); setReflectionSituation(reflection.situation); setReflectionThought(reflection.thought); setNextAction(reflection.nextAction); }
     }).catch(() => {});
     getBreathingFeature().catch(() => ({ enabled: true })).then((result) => { if (result.enabled) setNotice(""); });
-  }, [today]);
+  }, [today, localDraftKey]);
 
   useEffect(() => {
-    if (!favoritesLoaded) return;
-    try { localStorage.setItem("entrelinhas-ui-v1", JSON.stringify({ date: today, answers, unsure, note, favorites, legacyFavoritePositions })); } catch {}
-  }, [favoritesLoaded, today, answers, unsure, note, favorites, legacyFavoritePositions]);
+    if (!favoritesLoaded || !localDraftKey) return;
+    try { localStorage.setItem(localDraftKey, JSON.stringify({ date: today, answers, unsure, note, favorites, legacyFavoritePositions })); } catch {}
+  }, [favoritesLoaded, localDraftKey, today, answers, unsure, note, favorites, legacyFavoritePositions]);
 
   useEffect(() => {
     if (!breathRunning) return;
