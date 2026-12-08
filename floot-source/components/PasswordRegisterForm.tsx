@@ -85,7 +85,7 @@ import {
    85	
    86	  return (
    87	    <Form {...form}>
-   88	      {error && <div className={styles.errorMessage}>{error}</div>}
+   88	      {error && <div className={styles.errorMessage} role="alert" aria-live="assertive">{error}</div>}
    89	      <form
    90	        onSubmit={form.handleSubmit((data) =>
    91	          handleSubmit(data as z.infer<typeof schema>)
