@@ -124,6 +124,7 @@ function EntrelinhasApp() {
   const [favorites, setFavorites] = useState<string[]>([]);
   const [legacyFavoritePositions, setLegacyFavoritePositions] = useState<number[]>([]);
   const [favoritesLoaded, setFavoritesLoaded] = useState(false);
+  const [loadedDraftScope, setLoadedDraftScope] = useState<string | null>(null);
   const [dayPeriod, setDayPeriod] = useState(getDayPeriod);
   const [today, setToday] = useState(localDate);
   const modalRef = useRef<HTMLElement | null>(null);
@@ -136,6 +137,7 @@ function EntrelinhasApp() {
   }, [today]);
   const firstName = authState.type === "authenticated" ? authState.user.displayName.trim().split(/\s+/)[0] : "";
   const localDraftKey = authState.type === "authenticated" ? `entrelinhas-ui-v1:${authState.user.id}` : null;
+  const draftScope = localDraftKey ? `${localDraftKey}:${today}` : null;
   const answeredCount = answers.filter((v, i) => v > 0 || unsure[i]).length;
   const complete = answeredCount >= 5;
   const todayEntry = entries.find((entry) => entry.entryDate === today);
@@ -193,6 +195,7 @@ function EntrelinhasApp() {
         setLegacyFavoritePositions(Array.isArray(data.favorites) ? data.favorites.filter((value): value is number => typeof value === "number") : []);
       }
     } catch {}
+    setLoadedDraftScope(draftScope);
     setFavoritesLoaded(true);
     getWellbeingEntries().then((result) => {
       setEntries(result.entries);
@@ -210,9 +213,9 @@ function EntrelinhasApp() {
   }, [today, localDraftKey]);
 
   useEffect(() => {
-    if (!favoritesLoaded || !localDraftKey) return;
+    if (!favoritesLoaded || !localDraftKey || loadedDraftScope !== draftScope) return;
     try { localStorage.setItem(localDraftKey, JSON.stringify({ date: today, answers, unsure, note, favorites, legacyFavoritePositions })); } catch {}
-  }, [favoritesLoaded, localDraftKey, today, answers, unsure, note, favorites, legacyFavoritePositions]);
+  }, [favoritesLoaded, loadedDraftScope, draftScope, localDraftKey, today, answers, unsure, note, favorites, legacyFavoritePositions]);
 
   useEffect(() => {
     if (!breathRunning) return;
