@@ -89,8 +89,8 @@ import {
    89	        onSubmit={form.handleSubmit(handleSubmit)}
    90	        className={`${styles.form} ${className || ""}`}
    91	      >
-   92	        {notice && <div className={styles.noticeMessage}>{notice}</div>}
-   93	        {error && <div className={styles.errorMessage}>{error}</div>}
+   92	        {notice && <div className={styles.noticeMessage} role="status" aria-live="polite">{notice}</div>}
+   93	        {error && <div className={styles.errorMessage} role="alert" aria-live="assertive">{error}</div>}
    94	
    95	        <FormItem name="email">
    96	          <FormLabel>E-mail</FormLabel>
