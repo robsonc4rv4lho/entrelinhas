@@ -40,6 +40,9 @@ jobs:
       - name: Install frontend dependencies
         run: npm install
 
+      - name: Ensure original visual assets are available
+        run: node scripts/download-assets.mjs
+
       - name: Build local web app
         run: npm run build
 
