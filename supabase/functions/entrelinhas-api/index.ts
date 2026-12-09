@@ -567,6 +567,47 @@ async function archivePhotoAttachPost(request: Request): Promise<Response> {
   return json(request, { mediaItems });
 }
 
+
+async function archiveImportPost(request: Request): Promise<Response> {
+  const current = await archiveOwner(request);
+  if (!current) return json(request, { error: "Acesso reservado à conta proprietária." }, 401);
+  const input = superjson.parse(await request.text()) as any;
+  const source = Array.isArray(input) ? input : input.entries;
+  if (!Array.isArray(source) || source.length < 1 || source.length > 250) {
+    return json(request, { error: "O backup deve conter entre 1 e 250 memórias." }, 400);
+  }
+  const rows = source.map((item: any, index: number) => {
+    const id = String(item.id ?? "").trim();
+    const title = String(item.title ?? "").trim();
+    const body = String(item.body_html ?? item.bodyHtml ?? item.body ?? "");
+    const entryDate = String(item.entry_date ?? item.entryDate ?? item.date ?? "").trim();
+    const movement = Number(item.movement_index ?? item.movementIndex ?? 5);
+    if (!id || id.length > 128 || !title || title.length > 180 || !body || body.length > 100000 ||
+        !entryDate || entryDate.length > 100 || !Number.isInteger(movement) || movement < 0 || movement > 5) {
+      throw new Error(`Backup inválido na memória ${index + 1}.`);
+    }
+    return {
+      id, user_id: current.user.id, entry_date: entryDate, title, body_html: body,
+      excerpt: String(item.excerpt ?? "").slice(0, 500),
+      movement_index: movement,
+      is_special: Boolean(item.is_special ?? item.isSpecial),
+      is_original: Boolean(item.is_original ?? item.isOriginal),
+      source_order: Number.isInteger(Number(item.source_order ?? item.sourceOrder)) ? Number(item.source_order ?? item.sourceOrder) : index + 1,
+      media_items: Array.isArray(item.media_items ?? item.mediaItems) ? (item.media_items ?? item.mediaItems) : [],
+      editorial_note: item.editorial_note ?? item.editorialNote ?? null,
+      future_question: item.future_question ?? item.futureQuestion ?? null,
+      created_at: item.created_at ?? item.createdAt ?? new Date().toISOString(),
+      updated_at: item.updated_at ?? item.updatedAt ?? new Date().toISOString(),
+    };
+  });
+  if (rows.filter((row: any) => row.is_special).length > 1) {
+    return json(request, { error: "O backup contém mais de uma peça especial do TCC." }, 400);
+  }
+  const { data, error } = await db.from("archive_entries").upsert(rows, { onConflict: "id", ignoreDuplicates: true }).select("id");
+  if (error) throw error;
+  return json(request, { success: true, received: rows.length, imported: data?.length ?? 0 });
+}
+
 async function handle(request: Request): Promise<Response> {
   if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: headersFor(request) });
   const pathname = new URL(request.url).pathname;
@@ -582,6 +623,7 @@ async function handle(request: Request): Promise<Response> {
     if (route === "auth/logout" && request.method === "POST") return await logout(request);
     if (route === "auth/request_password_reset" && request.method === "POST") return await requestPasswordReset(request);
     if (route === "auth/reset_password" && request.method === "POST") return await resetPassword(request);
+    if (route === "archive_import" && request.method === "POST") return await archiveImportPost(request);
     if (route === "archive_entries" && request.method === "GET") return await archiveEntriesGet(request);
     if (route === "archive_entries" && request.method === "POST") return await archiveEntryPost(request);
     if (route === "archive_media" && request.method === "POST") return await archiveMediaPost(request);
