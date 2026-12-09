@@ -137,7 +137,7 @@ async function register(request: Request): Promise<Response> {
   const email = String(body.email ?? "").trim().toLowerCase();
   const password = String(body.password ?? "");
   const displayName = String(body.displayName ?? "").trim();
-  if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email) || password.length < 8 || !displayName) {
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || password.length < 8 || !displayName) {
     return json(request, { message: "Informe nome, e-mail válido e senha com pelo menos 8 caracteres." }, 400);
   }
   const { data: existing } = await db.from("users").select("id").ilike("email", email).maybeSingle();
