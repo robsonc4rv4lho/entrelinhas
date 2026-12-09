@@ -20,6 +20,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      # The migration is intentionally idempotent so deployments can be safely retried.
       - name: Apply backward-compatible auth database migration
         run: |
           curl --fail-with-body --silent --show-error \
@@ -39,4 +40,4 @@ jobs:
       - name: Smoke test public API route
         run: |
           curl --fail-with-body --silent --show-error \
-            "https://qwzbzwxzczckkwgqyhzi.supabase.co/functions/v1/entrelinhas-api/breathing_feature"
+            "https://qwzbzwxzczckkwqyhzi.supabase.co/functions/v1/entrelinhas-api/breathing_feature"
