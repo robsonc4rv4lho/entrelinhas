@@ -40,4 +40,4 @@ jobs:
       - name: Smoke test public API route
         run: |
           curl --fail-with-body --silent --show-error \
-            "https://qwzbzwxzczckkwqyhzi.supabase.co/functions/v1/entrelinhas-api/breathing_feature"
+            "https://qwzbzwxzczckkwgqyhzi.supabase.co/functions/v1/entrelinhas-api/breathing_feature"
