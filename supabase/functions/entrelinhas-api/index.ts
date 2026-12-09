@@ -440,6 +440,133 @@ async function clearEntries(request: Request): Promise<Response> {
   return json(request, { success: true });
 }
 
+
+async function archiveOwner(request: Request) {
+  const current = await requireUser(request);
+  if (!current || current.user.role !== "admin") return null;
+  return current;
+}
+
+async function archiveEntriesGet(request: Request): Promise<Response> {
+  const current = await archiveOwner(request);
+  if (!current) return json(request, { error: "Acesso reservado à conta proprietária." }, 401);
+  const { data, error } = await db.from("archive_entries").select("*")
+    .eq("user_id", current.user.id)
+    .order("source_order", { ascending: true, nullsFirst: false })
+    .order("created_at", { ascending: false });
+  if (error) throw error;
+  const entries = await Promise.all((data ?? []).map(async (row: any) => {
+    const mediaItems = await Promise.all((Array.isArray(row.media_items) ? row.media_items : []).map(async (item: any) => {
+      if (item.kind !== "photo" || !item.path) return item;
+      const { data: signed } = await db.storage.from("archive-media").createSignedUrl(item.path, 3600);
+      return { ...item, url: signed?.signedUrl ?? "" };
+    }));
+    return {
+      id: row.id, entryDate: row.entry_date, title: row.title, bodyHtml: row.body_html,
+      excerpt: row.excerpt, movementIndex: row.movement_index, isSpecial: row.is_special,
+      mediaItems, editorialNote: row.editorial_note, futureQuestion: row.future_question,
+    };
+  }));
+  return json(request, { entries });
+}
+
+async function archiveEntryPost(request: Request): Promise<Response> {
+  const current = await archiveOwner(request);
+  if (!current) return json(request, { error: "Acesso reservado à conta proprietária." }, 401);
+  const input = superjson.parse(await request.text()) as any;
+  const entryDate = String(input.entryDate ?? "").trim();
+  const title = String(input.title ?? "").trim();
+  const body = String(input.bodyHtml ?? "").trim();
+  const movementIndex = Number(input.movementIndex ?? 5);
+  if (!entryDate || entryDate.length > 100 || !title || title.length > 180 ||
+      !body || body.length > 100000 || !Number.isInteger(movementIndex) || movementIndex < 0 || movementIndex > 5) {
+    return json(request, { error: "Confira a data, o título e o texto da lembrança." }, 400);
+  }
+  const id = crypto.randomUUID();
+  const excerpt = String(input.excerpt ?? body.replace(/<[^>]*>/g, " ").trim().slice(0, 220)).slice(0, 500);
+  const { data, error } = await db.from("archive_entries").insert({
+    id, user_id: current.user.id, entry_date: entryDate, title, body_html: body,
+    excerpt, movement_index: movementIndex, is_special: false, is_original: false,
+    media_items: [], created_at: new Date().toISOString(), updated_at: new Date().toISOString(),
+  }).select("*").single();
+  if (error) throw error;
+  return json(request, { entry: {
+    id: data.id, entryDate: data.entry_date, title: data.title, bodyHtml: data.body_html,
+    excerpt: data.excerpt, movementIndex: data.movement_index, isSpecial: data.is_special, mediaItems: [],
+  } });
+}
+
+async function archiveMediaPost(request: Request): Promise<Response> {
+  const current = await archiveOwner(request);
+  if (!current) return json(request, { error: "Acesso reservado à conta proprietária." }, 401);
+  const input = superjson.parse(await request.text()) as any;
+  const entryId = String(input.entryId ?? "");
+  const title = String(input.title ?? "").trim();
+  let parsed: URL;
+  try { parsed = new URL(String(input.url ?? "")); } catch { return json(request, { error: "Informe um link válido do YouTube ou Spotify." }, 400); }
+  const host = parsed.hostname.toLowerCase().replace(/^www\./, "");
+  const kind = ["youtube.com", "youtu.be", "music.youtube.com"].includes(host)
+    ? "youtube" : ["open.spotify.com", "spotify.com"].includes(host) ? "spotify" : null;
+  if (!entryId || !title || title.length > 180 || !kind || parsed.protocol !== "https:") {
+    return json(request, { error: "Use um título e um link HTTPS do YouTube ou Spotify." }, 400);
+  }
+  const { data: entry, error: readError } = await db.from("archive_entries").select("media_items")
+    .eq("id", entryId).eq("user_id", current.user.id).maybeSingle();
+  if (readError) throw readError;
+  if (!entry) return json(request, { error: "Esta lembrança não foi encontrada." }, 404);
+  const items = Array.isArray(entry.media_items) ? entry.media_items : [];
+  const url = parsed.toString();
+  if (items.some((item: any) => item.url === url)) return json(request, { mediaItems: items });
+  const mediaItems = [...items, { title, url, kind }];
+  const { error } = await db.from("archive_entries").update({ media_items: mediaItems, updated_at: new Date().toISOString() })
+    .eq("id", entryId).eq("user_id", current.user.id);
+  if (error) throw error;
+  return json(request, { mediaItems });
+}
+
+async function archivePhotoPresignPost(request: Request): Promise<Response> {
+  const current = await archiveOwner(request);
+  if (!current) return json(request, { error: "Acesso reservado à conta proprietária." }, 401);
+  const input = superjson.parse(await request.text()) as any;
+  const entryId = String(input.entryId ?? "");
+  const contentType = String(input.contentType ?? "");
+  const allowed = ["image/jpeg", "image/png", "image/webp", "image/gif"];
+  const sizeBytes = Number(input.sizeBytes);
+  if (!entryId || !allowed.includes(contentType) || !Number.isInteger(sizeBytes) || sizeBytes < 1 || sizeBytes > 12582912) {
+    return json(request, { error: "Envie JPG, PNG, WebP ou GIF de até 12 MB." }, 400);
+  }
+  const { data: entry } = await db.from("archive_entries").select("id").eq("id", entryId).eq("user_id", current.user.id).maybeSingle();
+  if (!entry) return json(request, { error: "Esta lembrança não foi encontrada." }, 404);
+  const ext = ({ "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/gif": "gif" } as Record<string,string>)[contentType];
+  const path = `${current.user.id}/${entryId}/${crypto.randomUUID()}.${ext}`;
+  const { data, error } = await db.storage.from("archive-media").createSignedUploadUrl(path, { upsert: false });
+  if (error || !data?.signedUrl) throw error ?? new Error("Não foi possível preparar o envio.");
+  return json(request, { path, signedUrl: data.signedUrl });
+}
+
+async function archivePhotoAttachPost(request: Request): Promise<Response> {
+  const current = await archiveOwner(request);
+  if (!current) return json(request, { error: "Acesso reservado à conta proprietária." }, 401);
+  const input = superjson.parse(await request.text()) as any;
+  const entryId = String(input.entryId ?? "");
+  const path = String(input.path ?? "");
+  const title = String(input.title ?? "Fotografia").trim().slice(0, 180);
+  if (!entryId || !path.startsWith(`${current.user.id}/${entryId}/`)) {
+    return json(request, { error: "Arquivo inválido para esta lembrança." }, 400);
+  }
+  const { data: entry, error: readError } = await db.from("archive_entries").select("media_items")
+    .eq("id", entryId).eq("user_id", current.user.id).maybeSingle();
+  if (readError) throw readError;
+  if (!entry) return json(request, { error: "Esta lembrança não foi encontrada." }, 404);
+  const { data: signed } = await db.storage.from("archive-media").createSignedUrl(path, 3600);
+  if (!signed?.signedUrl) return json(request, { error: "A fotografia não chegou ao armazenamento." }, 400);
+  const mediaItems = [...(Array.isArray(entry.media_items) ? entry.media_items : []), { title, path, kind: "photo" }];
+  const { error } = await db.from("archive_entries").update({ media_items: mediaItems, updated_at: new Date().toISOString() })
+    .eq("id", entryId).eq("user_id", current.user.id);
+  if (error) throw error;
+  return json(request, { mediaItems });
+}
+
 async function handle(request: Request): Promise<Response> {
   if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: headersFor(request) });
   const pathname = new URL(request.url).pathname;
@@ -455,6 +582,11 @@ async function handle(request: Request): Promise<Response> {
     if (route === "auth/logout" && request.method === "POST") return await logout(request);
     if (route === "auth/request_password_reset" && request.method === "POST") return await requestPasswordReset(request);
     if (route === "auth/reset_password" && request.method === "POST") return await resetPassword(request);
+    if (route === "archive_entries" && request.method === "GET") return await archiveEntriesGet(request);
+    if (route === "archive_entries" && request.method === "POST") return await archiveEntryPost(request);
+    if (route === "archive_media" && request.method === "POST") return await archiveMediaPost(request);
+    if (route === "archive_photo_presign" && request.method === "POST") return await archivePhotoPresignPost(request);
+    if (route === "archive_photo_attach" && request.method === "POST") return await archivePhotoAttachPost(request);
     if (route === "wellbeing_entries" && request.method === "GET") return await entriesGet(request);
     if (route === "wellbeing_entries" && request.method === "POST") return await entriesPost(request);
     if (route === "wellbeing_reflections" && request.method === "GET") return await reflectionsGet(request);
