@@ -180,6 +180,7 @@ async function register(request: Request): Promise<Response> {
   return await signInResponse(request, user, password);
 }
 
+// Recovery uses Supabase Auth email links; the legacy bcrypt hash is updated alongside Auth on completion.
 async function requestPasswordReset(request: Request): Promise<Response> {
   const body = superjson.parse(await request.text()) as { email?: string };
   const email = String(body.email ?? "").trim().toLowerCase();
