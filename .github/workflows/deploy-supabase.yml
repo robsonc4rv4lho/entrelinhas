@@ -20,14 +20,14 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Apply backward-compatible auth database change
+      - name: Apply backward-compatible auth database migration
         run: |
           curl --fail-with-body --silent --show-error \
             --request POST \
-            --url "https://api.supabase.com/v1/projects/qwzbzwxzczckkwgqyhzi/database/query" \
+            --url "https://api.supabase.com/v1/projects/qwzbzwxzczckkwgqyhzi/database/migrations" \
             --header "Authorization: Bearer ${SUPABASE_ACCESS_TOKEN}" \
             --header "Content-Type: application/json" \
-            --data-binary '{"query":"ALTER TABLE public.users ADD COLUMN IF NOT EXISTS auth_user_id uuid REFERENCES auth.users(id) ON DELETE SET NULL; CREATE UNIQUE INDEX IF NOT EXISTS users_auth_user_id_unique ON public.users(auth_user_id) WHERE auth_user_id IS NOT NULL;"}'
+            --data-binary '{"name":"entrelinhas_auth_user_id_link_202612080001","query":"ALTER TABLE public.users ADD COLUMN IF NOT EXISTS auth_user_id uuid REFERENCES auth.users(id) ON DELETE SET NULL; CREATE UNIQUE INDEX IF NOT EXISTS users_auth_user_id_unique ON public.users(auth_user_id) WHERE auth_user_id IS NOT NULL;"}'
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
 
