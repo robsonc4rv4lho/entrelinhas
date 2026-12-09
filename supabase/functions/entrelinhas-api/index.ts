@@ -4,18 +4,21 @@ import superjson from "npm:superjson@2.2.2";
 
 const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
 const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+const anonKey = Deno.env.get("SUPABASE_ANON_KEY")!;
 const db = createClient(supabaseUrl, serviceKey, {
   auth: { autoRefreshToken: false, persistSession: false },
 });
+const authClient = createClient(supabaseUrl, anonKey, {
+  auth: { autoRefreshToken: false, persistSession: false },
+});
 
-const COOKIE = "entrelinhas_session";
-const SESSION_SECONDS = 60 * 60 * 24 * 30;
 const allowedOrigins = new Set([
   "https://localhost",
   "http://localhost",
   "capacitor://localhost",
   "http://localhost:5173",
   "http://127.0.0.1:5173",
+  "https://robsonc4rv4lho.github.io",
 ]);
 
 function headersFor(request: Request): Headers {
@@ -38,41 +41,16 @@ function json(request: Request, body: unknown, status = 200, cookie?: string): R
   return new Response(superjson.stringify(body), { status, headers });
 }
 
-function cookieValue(request: Request, name: string): string | null {
-  const raw = request.headers.get("cookie") ?? "";
-  const item = raw.split(";").map((part) => part.trim()).find((part) => part.startsWith(name + "="));
-  return item ? decodeURIComponent(item.slice(name.length + 1)) : null;
-}
-
-function randomSessionId(): string {
-  const bytes = new Uint8Array(32);
-  crypto.getRandomValues(bytes);
-  return Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
-}
-
-function sessionCookie(id: string): string {
-  return `${COOKIE}=${encodeURIComponent(id)}; HttpOnly; Secure; SameSite=None; Path=/; Max-Age=${SESSION_SECONDS}`;
-}
-
-function clearCookie(): string {
-  return `${COOKIE}=; HttpOnly; Secure; SameSite=None; Path=/; Max-Age=0`;
-}
-
-async function currentUser(request: Request): Promise<{ user: any; session: any } | null> {
-  const id = cookieValue(request, COOKIE);
-  if (!id) return null;
-  const { data: session } = await db.from("sessions")
-    .select("id,user_id,created_at,last_accessed,expires_at")
-    .eq("id", id)
-    .gt("expires_at", new Date().toISOString())
-    .maybeSingle();
-  if (!session) return null;
+async function currentUser(request: Request): Promise<{ user: any; authUser: any } | null> {
+  const token = request.headers.get("authorization")?.replace(/^Bearer\\s+/i, "");
+  if (!token) return null;
+  const { data: authData, error: authError } = await db.auth.getUser(token);
+  if (authError || !authData.user) return null;
   const { data: user } = await db.from("users")
-    .select("id,email,display_name,avatar_url,role")
-    .eq("id", session.user_id)
+    .select("id,email,display_name,avatar_url,role,auth_user_id")
+    .eq("auth_user_id", authData.user.id)
     .maybeSingle();
-  if (!user) return null;
-  return { user, session };
+  return user ? { user, authUser: authData.user } : null;
 }
 
 function userDto(user: any) {
@@ -85,19 +63,23 @@ function userDto(user: any) {
   };
 }
 
-async function createSession(request: Request, user: any): Promise<Response> {
-  const id = randomSessionId();
-  const now = new Date();
-  const expires = new Date(now.getTime() + SESSION_SECONDS * 1000);
-  const { error } = await db.from("sessions").insert({
-    id,
-    user_id: user.id,
-    created_at: now.toISOString(),
-    last_accessed: now.toISOString(),
-    expires_at: expires.toISOString(),
+function authSessionDto(session: any) {
+  return {
+    access_token: session.access_token,
+    refresh_token: session.refresh_token,
+    expires_at: session.expires_at,
+  };
+}
+
+async function signInResponse(request: Request, user: any, password: string): Promise<Response> {
+  const { data, error } = await authClient.auth.signInWithPassword({
+    email: user.email,
+    password,
   });
-  if (error) throw error;
-  return json(request, { user: userDto(user) }, 200, sessionCookie(id));
+  if (error || !data.session) {
+    return json(request, { message: "Não foi possível concluir a autenticação. Tente novamente." }, 401);
+  }
+  return json(request, { user: userDto(user), ...authSessionDto(data.session) });
 }
 
 async function login(request: Request): Promise<Response> {
@@ -115,7 +97,7 @@ async function login(request: Request): Promise<Response> {
   }
 
   const { data: user } = await db.from("users")
-    .select("id,email,display_name,avatar_url,role")
+    .select("id,email,display_name,avatar_url,role,auth_user_id")
     .ilike("email", email).maybeSingle();
   const { data: passwordRow } = user
     ? await db.from("user_passwords").select("password_hash").eq("user_id", user.id).maybeSingle()
@@ -123,10 +105,31 @@ async function login(request: Request): Promise<Response> {
   const valid = !!(user && passwordRow?.password_hash && await bcrypt.compare(password, passwordRow.password_hash));
 
   await db.from("login_attempts").insert({ email, success: valid, attempted_at: new Date().toISOString() });
-  if (!valid) return json(request, { message: "E-mail ou senha inválidos." }, 401);
+  if (!valid || !user) return json(request, { message: "E-mail ou senha inválidos." }, 401);
+
+  if (!user.auth_user_id) {
+    const { data: created, error: createError } = await db.auth.admin.createUser({
+      email,
+      password,
+      email_confirm: true,
+    });
+    if (createError || !created.user) {
+      console.error("Auth migration could not create account", createError?.message);
+      return json(request, { message: "Não foi possível migrar esta conta automaticamente. Entre em contato com o suporte." }, 409);
+    }
+    const { error: linkError } = await db.from("users")
+      .update({ auth_user_id: created.user.id })
+      .eq("id", user.id);
+    if (linkError) {
+      await db.auth.admin.deleteUser(created.user.id);
+      console.error("Auth migration could not link account", linkError.message);
+      return json(request, { message: "Não foi possível concluir a migração da conta. Seus registros foram preservados." }, 500);
+    }
+    user.auth_user_id = created.user.id;
+  }
 
   await db.from("login_attempts").delete().eq("email", email).eq("success", false);
-  return await createSession(request, user);
+  return await signInResponse(request, user, password);
 }
 
 async function register(request: Request): Promise<Response> {
@@ -134,39 +137,57 @@ async function register(request: Request): Promise<Response> {
   const email = String(body.email ?? "").trim().toLowerCase();
   const password = String(body.password ?? "");
   const displayName = String(body.displayName ?? "").trim();
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || password.length < 8 || !displayName) {
+  if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email) || password.length < 8 || !displayName) {
     return json(request, { message: "Informe nome, e-mail válido e senha com pelo menos 8 caracteres." }, 400);
   }
   const { data: existing } = await db.from("users").select("id").ilike("email", email).maybeSingle();
   if (existing) return json(request, { message: "Este e-mail já possui uma conta." }, 409);
 
+  const { data: authData, error: authError } = await db.auth.admin.createUser({
+    email,
+    password,
+    email_confirm: true,
+  });
+  if (authError || !authData.user) {
+    return json(request, { message: "Não foi possível criar a conta de autenticação." }, 400);
+  }
+
   const passwordHash = await bcrypt.hash(password, 10);
   const { data: user, error } = await db.from("users")
-    .insert({ email, display_name: displayName, role: "user" })
-    .select("id,email,display_name,avatar_url,role").single();
-  if (error || !user) return json(request, { message: "Não foi possível criar sua conta." }, 400);
+    .insert({ email, display_name: displayName, role: "user", auth_user_id: authData.user.id })
+    .select("id,email,display_name,avatar_url,role,auth_user_id").single();
+  if (error || !user) {
+    await db.auth.admin.deleteUser(authData.user.id);
+    return json(request, { message: "Não foi possível criar sua conta." }, 400);
+  }
 
   const { error: passwordError } = await db.from("user_passwords")
     .insert({ user_id: user.id, password_hash: passwordHash });
   if (passwordError) {
     await db.from("users").delete().eq("id", user.id);
+    await db.auth.admin.deleteUser(authData.user.id);
     return json(request, { message: "Não foi possível proteger a senha da conta." }, 500);
   }
   await db.from("wellbeing_preferences").insert({ user_id: user.id }).select();
-  return await createSession(request, user);
+  return await signInResponse(request, user, password);
+}
+
+async function refreshAuth(request: Request): Promise<Response> {
+  const body = superjson.parse(await request.text()) as { refreshToken?: string };
+  if (!body.refreshToken) return json(request, { message: "Sessão expirada. Entre novamente." }, 401);
+  const { data, error } = await authClient.auth.refreshSession({ refresh_token: body.refreshToken });
+  if (error || !data.session) return json(request, { message: "Sessão expirada. Entre novamente." }, 401);
+  return json(request, authSessionDto(data.session));
 }
 
 async function session(request: Request): Promise<Response> {
   const current = await currentUser(request);
   if (!current) return json(request, { error: "Not authenticated" }, 401);
-  await db.from("sessions").update({ last_accessed: new Date().toISOString() }).eq("id", current.session.id);
   return json(request, { user: userDto(current.user) });
 }
 
 async function logout(request: Request): Promise<Response> {
-  const id = cookieValue(request, COOKIE);
-  if (id) await db.from("sessions").delete().eq("id", id);
-  return json(request, { success: true }, 200, clearCookie());
+  return json(request, { success: true });
 }
 
 async function requireUser(request: Request) {
@@ -346,6 +367,7 @@ async function handle(request: Request): Promise<Response> {
     if (route === "auth/login_with_password" && request.method === "POST") return await login(request);
     if (route === "auth/register_with_password" && request.method === "POST") return await register(request);
     if (route === "auth/session" && request.method === "GET") return await session(request);
+    if (route === "auth/refresh" && request.method === "POST") return await refreshAuth(request);
     if (route === "auth/logout" && request.method === "POST") return await logout(request);
     if (route === "auth/request_password_reset" && request.method === "POST") return json(request, { message: "A recuperação de senha será ativada após configurar o envio seguro de e-mails." }, 503);
     if (route === "auth/reset_password" && request.method === "POST") return json(request, { message: "A recuperação de senha ainda não está configurada." }, 503);
