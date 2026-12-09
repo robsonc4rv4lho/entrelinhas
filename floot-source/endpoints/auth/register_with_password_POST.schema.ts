@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { User } from "../../helpers/User";
 import superjson from "superjson";
+import { storeEntrelinhasAuth } from "../../../src/apiBridge";
 
 export const schema = z.object({
   email: z.string().email("Email is required"),
@@ -25,7 +26,7 @@ export const schema = z.object({
    25	      "Content-Type": "application/json",
    26	      ...(init?.headers ?? {}),
    27	    },
-   28	    credentials: "include", // Important for cookies to be sent and received
+   28	
    29	  });
    30	
    31	  if (!result.ok) {
@@ -33,6 +34,8 @@ export const schema = z.object({
    33	    throw new Error(errorData.message || "Registration failed");
    34	  }
    35	
-   36	  return superjson.parse<OutputType>(await result.text());
+   36	  const payload = superjson.parse<OutputType & { access_token: string; refresh_token: string; expires_at?: number }>(await result.text());
+  storeEntrelinhasAuth(payload);
+  return payload;
    37	};
    38
