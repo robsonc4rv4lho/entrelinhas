@@ -4,22 +4,23 @@ import { Pause, Play } from "lucide-react";
 import { PasswordLoginForm } from "../components/PasswordLoginForm";
 import { PasswordRegisterForm } from "../components/PasswordRegisterForm";
 import styles from "./login.module.css";
+import { staticAsset } from "../helpers/staticAssets";
 
 export default function LoginPage() {
   const [register, setRegister] = useState(false);
    10	  const [slideIndex, setSlideIndex] = useState(0);
    11	  const [slidesPaused, setSlidesPaused] = useState(() => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
    12	  const slides = [
-   13	    { src: "/_cdn/static/3bf93828-9311-4ded-ad0a-74db5788c1ca.png", alt: "Gato siamês de olhos azuis em quarto aconchegante, luz de abajur e janela ao entardecer", note: "respirar também é um jeito de seguir" },
-   14	    { src: "/_cdn/static/56237e32-e51c-4afd-9748-38767dfcaa0f.png", alt: "Redemoinhos emocionais que se suavizam no horizonte", note: "um passo de cada vez" },
-   15	    { src: "/_cdn/static/0d400282-c9fb-44c8-9b88-e4f52541fd56.png", alt: "Um caminho sereno em direção à luz do amanhecer", note: "recomece no seu ritmo" },
-   16	    { src: "/_cdn/static/9d18e9f3-63f1-4275-9377-789ed9dc6a0b.png", alt: "Luar refletido em um lago silencioso", note: "escute o que existe nas entrelinhas" },
-   17	    { src: "/_cdn/static/4d68e345-82fa-493d-949d-32e718ae1ee0.png", alt: "Uma figura sob o céu violeta, com luzes acolhedoras ao longe", note: "mesmo em silêncio, você importa" },
-   18	    { src: "/_cdn/static/aa9accde-5c2e-44ae-b645-9ce05ebb0d52.png", alt: "Flores delicadas iluminadas pelo sol que atravessa a janela", note: "repare nas pequenas alegrias" },
-   19	    { src: "/_cdn/static/7ecca402-b678-4d2c-95b1-a7e5f6ac2d13.png", alt: "Uma pessoa respira com calma diante de montanhas e nuvens suaves", note: "um respiro de cada vez" },
-   20	    { src: "/_cdn/static/0614f64e-61b1-4e00-93a6-5146298d938a.png", alt: "Um caderno aberto e uma caneta junto à janela no entardecer", note: "escreva com liberdade" },
-   21	    { src: "/_cdn/static/0fee7b0a-50fe-4849-8156-a6aa586d117b.png", alt: "Chuva delicada na janela e luz morna em um quarto tranquilo", note: "acolha também os dias difíceis" },
-   22	    { src: "/_cdn/static/61a0859f-3a94-4200-a240-808b0f1228ad.png", alt: "Um caminho entre colinas conduzindo à luz suave do amanhecer", note: "há espaço para a esperança" },
+   13	    { src: staticAsset("3bf93828-9311-4ded-ad0a-74db5788c1ca.png"), alt: "Gato siamês de olhos azuis em quarto aconchegante, luz de abajur e janela ao entardecer", note: "respirar também é um jeito de seguir" },
+   14	    { src: staticAsset("56237e32-e51c-4afd-9748-38767dfcaa0f.png"), alt: "Redemoinhos emocionais que se suavizam no horizonte", note: "um passo de cada vez" },
+   15	    { src: staticAsset("0d400282-c9fb-44c8-9b88-e4f52541fd56.png"), alt: "Um caminho sereno em direção à luz do amanhecer", note: "recomece no seu ritmo" },
+   16	    { src: staticAsset("9d18e9f3-63f1-4275-9377-789ed9dc6a0b.png"), alt: "Luar refletido em um lago silencioso", note: "escute o que existe nas entrelinhas" },
+   17	    { src: staticAsset("4d68e345-82fa-493d-949d-32e718ae1ee0.png"), alt: "Uma figura sob o céu violeta, com luzes acolhedoras ao longe", note: "mesmo em silêncio, você importa" },
+   18	    { src: staticAsset("aa9accde-5c2e-44ae-b645-9ce05ebb0d52.png"), alt: "Flores delicadas iluminadas pelo sol que atravessa a janela", note: "repare nas pequenas alegrias" },
+   19	    { src: staticAsset("7ecca402-b678-4d2c-95b1-a7e5f6ac2d13.png"), alt: "Uma pessoa respira com calma diante de montanhas e nuvens suaves", note: "um respiro de cada vez" },
+   20	    { src: staticAsset("0614f64e-61b1-4e00-93a6-5146298d938a.png"), alt: "Um caderno aberto e uma caneta junto à janela no entardecer", note: "escreva com liberdade" },
+   21	    { src: staticAsset("0fee7b0a-50fe-4849-8156-a6aa586d117b.png"), alt: "Chuva delicada na janela e luz morna em um quarto tranquilo", note: "acolha também os dias difíceis" },
+   22	    { src: staticAsset("61a0859f-3a94-4200-a240-808b0f1228ad.png"), alt: "Um caminho entre colinas conduzindo à luz suave do amanhecer", note: "há espaço para a esperança" },
    23	  ];
    24	  useEffect(() => {
    25	    if (slidesPaused || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
