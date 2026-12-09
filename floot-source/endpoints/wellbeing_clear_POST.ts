@@ -6,6 +6,7 @@ export async function handle(request: Request) {
   try {
     const { user } = await getServerUserSession(request);
     await db.deleteFrom("wellbeingEntries").where("userId", "=", String(user.id)).execute();
+    await db.deleteFrom("wellbeingReflections").where("userId", "=", String(user.id)).execute();
     return new Response(superjson.stringify({ success: true }), { headers: { "Content-Type": "application/json" } });
   } catch (error) {
     const authError = error instanceof NotAuthenticatedError;
