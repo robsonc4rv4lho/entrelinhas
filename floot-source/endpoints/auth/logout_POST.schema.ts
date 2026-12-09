@@ -1,5 +1,6 @@
 import { z } from "zod";
 import superjson from "superjson";
+import { clearEntrelinhasAuth } from "../../../src/apiBridge";
 
 // No input required for logout
 export const schema = z.object({});
@@ -27,6 +28,8 @@ export type OutputType =
    27	      ...(init?.headers ?? {}),
    28	    },
    29	  });
-   30	  return superjson.parse<OutputType>(await result.text());
+   30	  const payload = superjson.parse<OutputType>(await result.text());
+  clearEntrelinhasAuth();
+  return payload;
    31	};
    32
