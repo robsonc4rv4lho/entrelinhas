@@ -576,7 +576,9 @@ async function archiveImportPost(request: Request): Promise<Response> {
   if (!Array.isArray(source) || source.length < 1 || source.length > 250) {
     return json(request, { error: "O backup deve conter entre 1 e 250 memórias." }, 400);
   }
-  const rows = source.map((item: any, index: number) => {
+  let rows: any[];
+  try {
+    rows = source.map((item: any, index: number) => {
     const id = String(item.id ?? "").trim();
     const title = String(item.title ?? "").trim();
     const body = String(item.body_html ?? item.bodyHtml ?? item.body ?? "");
@@ -599,7 +601,10 @@ async function archiveImportPost(request: Request): Promise<Response> {
       created_at: item.created_at ?? item.createdAt ?? new Date().toISOString(),
       updated_at: item.updated_at ?? item.updatedAt ?? new Date().toISOString(),
     };
-  });
+    });
+  } catch (error) {
+    return json(request, { error: error instanceof Error ? error.message : "O backup contém uma memória inválida." }, 400);
+  }
   if (rows.filter((row: any) => row.is_special).length > 1) {
     return json(request, { error: "O backup contém mais de uma peça especial do TCC." }, 400);
   }
