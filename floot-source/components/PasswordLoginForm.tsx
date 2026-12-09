@@ -32,7 +32,7 @@ import {
    32	  const [isLoading, setIsLoading] = useState(false);
    33	  const [error, setError] = useState<string | null>(null);
    34	  const [notice, setNotice] = useState<string | null>(null);
-   35	  const [resetting, setResetting] = useState(false);
+   35	  const [resetting, setResetting] = useState(() => new URLSearchParams(window.location.search).get("reset") === "1");
    36	  const { onLogin } = useAuth();
    37	  const navigate = useNavigate();
    38	  const location = useLocation();
