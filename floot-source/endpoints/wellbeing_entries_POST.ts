@@ -2,7 +2,7 @@ import superjson from "superjson";
 import { db } from "../helpers/db";
 import { getServerUserSession } from "../helpers/getServerUserSession";
 import { NotAuthenticatedError } from "../helpers/getSetServerSession";
-import { calcularIndiceExploratorio, VERSAO_MAPA_WHO5 } from "../helpers/who5-explorer";
+import { calcularIndiceExploratorio, VERSAO_MAPA_AUTORRELATO } from "../helpers/who5-explorer";
 import { schema } from "./wellbeing_entries_POST.schema";
 
 export async function handle(request: Request) {
@@ -13,7 +13,7 @@ export async function handle(request: Request) {
     const who5 = input.who5Answers ?? null;
     const who5RawScore = who5 ? who5.reduce((sum, value) => sum + value, 0) : null;
     const who5PercentScore = who5RawScore === null ? null : who5RawScore * 4;
-    const resultadoWho5 = { ...calcularIndiceExploratorio({ escalasPorPergunta: input.dailyAnswers }), dataCalculo: new Date().toISOString(), versaoMapa: VERSAO_MAPA_WHO5, versaoQuestionario: "v2", questionSnapshot: input.questionSnapshot ?? null, tipoCalculo: "registro-novo" };
+    const resultadoWho5 = { ...calcularIndiceExploratorio({ escalasPorPergunta: input.dailyAnswers }), dataCalculo: new Date().toISOString(), versaoMapa: VERSAO_MAPA_WHO5, versaoQuestionario: "v3", questionSnapshot: input.questionSnapshot ?? null, tipoCalculo: "registro-novo" };
     await db.insertInto("wellbeingEntries").values({
       userId: String(user.id),
       entryDate: date,

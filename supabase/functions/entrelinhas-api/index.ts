@@ -281,24 +281,30 @@ async function requireUser(request: Request) {
 
 function exploratoryIndex(answers: number[]) {
   const axes = {
-    disposicao: [1],
-    energia: [6],
-    sentido: [9],
-    resiliencia: [3, 4],
-    vinculos: [8],
+    disposicao: [1, 7, 9],
+    energia: [3, 4, 8],
+    sentido: [10],
+    resiliencia: [2, 5],
+    vinculos: [6],
   } as const;
-  const points = (value: number) => Math.round(((Math.max(1, Math.min(5, value)) - 1) / 4) * 100);
+  const points = (value: number, question: number) => {
+    const adjusted = question === 2 ? 6 - value : value;
+    return Math.round(((Math.max(1, Math.min(5, adjusted)) - 1) / 4) * 100);
+  };
   const result: Record<string, number | null> = {};
   for (const [axis, questions] of Object.entries(axes)) {
-    const values = questions.map((n) => answers[n - 1]).filter((v) => Number.isFinite(v) && v >= 1 && v <= 5).map(points);
+    const values = questions
+      .map((question) => ({ question, value: answers[question - 1] }))
+      .filter(({ value }) => Number.isFinite(value) && value >= 1 && value <= 5)
+      .map(({ question, value }) => points(value, question));
     result[axis] = values.length ? Math.round(values.reduce((a, b) => a + b, 0) / values.length) : null;
   }
   const values = Object.values(result).filter((v): v is number => v !== null);
   return {
     indiceGeral: values.length ? Math.round(values.reduce((a, b) => a + b, 0) / values.length) : null,
     eixos: result,
-    aviso: "Este índice é apenas para reflexão pessoal-exploratória; não é avaliação clínica oficial da OMS/WHO-5 e não substitui atendimento profissional.",
-    versaoMapa: "exploratorio-v2-2026-11-27",
+    aviso: "Marcador autoral e exploratório, calculado a partir do autorrelato. Não é instrumento clínico validado, não diagnostica, não infere causas e não determina risco clínico.",
+    versaoMapa: "autorrelato-v3-2026-12-09",
   };
 }
 
@@ -351,7 +357,7 @@ async function entriesPost(request: Request): Promise<Response> {
   const resultado = {
     ...exploratoryIndex(answers),
     dataCalculo: new Date().toISOString(),
-    versaoQuestionario: "v2",
+    versaoQuestionario: "v3",
     questionSnapshot: input.questionSnapshot ?? null,
     tipoCalculo: "registro-novo",
   };
@@ -435,8 +441,12 @@ async function breathingPost(request: Request): Promise<Response> {
 async function clearEntries(request: Request): Promise<Response> {
   const current = await requireUser(request);
   if (!current) return json(request, { error: "Entre novamente para apagar seus registros." }, 401);
-  const { error } = await db.from("wellbeing_entries").delete().eq("user_id", current.user.id);
-  if (error) throw error;
+  const [entriesResult, reflectionsResult] = await Promise.all([
+    db.from("wellbeing_entries").delete().eq("user_id", current.user.id),
+    db.from("wellbeing_reflections").delete().eq("user_id", current.user.id),
+  ]);
+  if (entriesResult.error) throw entriesResult.error;
+  if (reflectionsResult.error) throw reflectionsResult.error;
   return json(request, { success: true });
 }
 
