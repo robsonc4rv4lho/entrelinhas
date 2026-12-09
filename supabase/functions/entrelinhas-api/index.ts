@@ -459,7 +459,7 @@ async function archiveEntriesGet(request: Request): Promise<Response> {
     const mediaItems = await Promise.all((Array.isArray(row.media_items) ? row.media_items : []).map(async (item: any) => {
       if (item.kind !== "photo" || !item.path) return item;
       const { data: signed } = await db.storage.from("archive-media").createSignedUrl(item.path, 3600);
-      return { ...item, url: signed?.signedUrl ?? "" };
+      return { ...item, filename: item.path, url: signed?.signedUrl ?? "" };
     }));
     return {
       id: row.id, entryDate: row.entry_date, title: row.title, bodyHtml: row.body_html,
@@ -485,7 +485,7 @@ async function archiveEntryPost(request: Request): Promise<Response> {
   const id = crypto.randomUUID();
   const excerpt = String(input.excerpt ?? body.replace(/<[^>]*>/g, " ").trim().slice(0, 220)).slice(0, 500);
   const { data, error } = await db.from("archive_entries").insert({
-    id, user_id: current.user.id, entry_date: entryDate, title, body_html: body,
+    id, user_id: current.user.id, entry_date: entryDate, title, body_html: body.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\\n/g, "<br>"),
     excerpt, movement_index: movementIndex, is_special: false, is_original: false,
     media_items: [], created_at: new Date().toISOString(), updated_at: new Date().toISOString(),
   }).select("*").single();
