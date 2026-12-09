@@ -32,6 +32,17 @@ jobs:
         env:
           SUPABASE_MIGRATIONS_TOKEN: ${{ secrets.SUPABASE_MIGRATIONS_TOKEN }}
 
+      - name: Apply private Archive Vivo database migration
+        run: |
+          payload=$(jq -Rs --arg name "archive_vivo_${{ github.run_id }}" '{name:$name,query:.}' supabase/migrations/202612090001_archive_vivo.sql)
+          curl --fail-with-body --silent --show-error \
+            --request POST \
+            --url "https://api.supabase.com/v1/projects/qwzbzwxzczckkwgqyhzi/database/migrations" \
+            --header "Authorization: Bearer ${SUPABASE_MIGRATIONS_TOKEN}" \
+            --header "Content-Type: application/json" \
+            --data-binary "$payload"
+        env:
+          SUPABASE_MIGRATIONS_TOKEN: ${{ secrets.SUPABASE_MIGRATIONS_TOKEN }}
       - name: Configure Supabase Auth redirect for password recovery
         run: |
           curl --fail-with-body --silent --show-error \
