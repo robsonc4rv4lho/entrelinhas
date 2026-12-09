@@ -2,9 +2,7 @@ import { z } from "zod";
 import superjson from "superjson";
 
 export const schema = z.object({
-  email: z.string().email("Enter a valid email"),
-  code: z.string().trim().min(1, "Enter the code from the email"),
-  newPassword: z.string().min(8, "Use at least 8 characters"),
+  newPassword: z.string().min(8, "Use pelo menos 8 caracteres"),
 });
 
 export type OutputType = { ok: true };
@@ -22,12 +20,12 @@ export const postResetPassword = async (
       "Content-Type": "application/json",
       ...(init?.headers ?? {}),
     },
-    credentials: "include",
+    credentials: "omit",
   });
 
   if (!result.ok) {
     const errorData = superjson.parse<{ message: string }>(await result.text());
-    throw new Error(errorData.message || "Could not reset the password");
+    throw new Error(errorData.message || "Não foi possível redefinir a senha");
   }
 
   return superjson.parse<OutputType>(await result.text());
