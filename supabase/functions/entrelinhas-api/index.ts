@@ -42,7 +42,7 @@ function json(request: Request, body: unknown, status = 200, cookie?: string): R
 }
 
 async function currentUser(request: Request): Promise<{ user: any; authUser: any } | null> {
-  const token = request.headers.get("authorization")?.replace(/^Bearer\\s+/i, "");
+  const token = request.headers.get("authorization")?.replace(/^Bearer\s+/i, "");
   if (!token) return null;
   const { data: authData, error: authError } = await db.auth.getUser(token);
   if (authError || !authData.user) return null;
