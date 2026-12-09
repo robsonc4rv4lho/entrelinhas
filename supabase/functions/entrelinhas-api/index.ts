@@ -485,7 +485,7 @@ async function archiveEntryPost(request: Request): Promise<Response> {
   const id = crypto.randomUUID();
   const excerpt = String(input.excerpt ?? body.replace(/<[^>]*>/g, " ").trim().slice(0, 220)).slice(0, 500);
   const { data, error } = await db.from("archive_entries").insert({
-    id, user_id: current.user.id, entry_date: entryDate, title, body_html: body.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\\n/g, "<br>"),
+    id, user_id: current.user.id, entry_date: entryDate, title, body_html: body.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\n/g, "<br>"),
     excerpt, movement_index: movementIndex, is_special: false, is_original: false,
     media_items: [], created_at: new Date().toISOString(), updated_at: new Date().toISOString(),
   }).select("*").single();
