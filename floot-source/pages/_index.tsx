@@ -12,18 +12,19 @@ import { getBreathingFeature } from "../endpoints/breathing_feature_GET.schema";
 import { getWellbeingReflections, SavedReflection } from "../endpoints/wellbeing_reflections_GET.schema";
 import { postWellbeingReflection } from "../endpoints/wellbeing_reflections_POST.schema";
 import styles from "./_index.module.css";
+import { staticAsset } from "../helpers/staticAssets";
 
 const questions = [
-  { title: "Como você se sentiu ao começar o dia?", tag: "COMEÇO DO DIA", image: "/_cdn/static/dfea85e3-f51e-4696-9dea-bede7bf003c8.png", scale: ["Muito mal", "Mal", "Nem bem, nem mal", "Bem", "Muito bem"] },
-  { title: "Quanto você percebeu pequenos momentos ou detalhes ao longo do dia?", tag: "PEQUENOS DETALHES", image: "/_cdn/static/14c6929e-918f-47e7-8b96-a86333066021.png", scale: ["Em nenhum momento", "Raramente", "Em poucos momentos", "Em muitos momentos", "Ao longo de boa parte do dia"] },
-  { title: "Como foi lidar com seus pensamentos hoje?", tag: "MUNDO INTERIOR", image: "/_cdn/static/d6c4a1e0-807b-4b5d-aaf0-480c747a67a0.png", scale: ["Muito difícil", "Difícil", "Às vezes difícil, às vezes tranquilo", "Tranquilo", "Muito tranquilo"] },
-  { title: "Quando surgiram desafios, como você conseguiu lidar com eles?", tag: "ENFRENTAMENTO", image: "/_cdn/static/0c26faa9-d31e-4bf3-be33-9d0fb58c0a26.png", scale: ["Não consegui lidar", "Tive muita dificuldade", "Consegui lidar em parte", "Consegui lidar bem", "Lidei com tranquilidade"] },
-  { title: "Com que frequência algo fez bem a você hoje?", tag: "UM RESPIRO BOM", image: "/_cdn/static/2c57513d-04d9-4c8e-89ee-bc898abbb972.png", scale: ["Em nenhum momento", "Raramente", "Em alguns momentos", "Muitas vezes", "Ao longo de boa parte do dia"] },
-  { title: "Como foi sua energia ao longo do dia?", tag: "RITMO E ENERGIA", image: "/_cdn/static/292a9496-8a3d-4ec4-8f99-c555f80944c8.png", scale: ["Muito baixa", "Baixa", "Moderada", "Boa", "Muito boa"] },
-  { title: "Quanto seu dia correspondeu ao que você gostaria?", tag: "OLHAR COM GENTILEZA", image: "/_cdn/static/5b683220-ee98-44b6-812d-7a514bfefff7.png", scale: ["Nada", "Pouco", "Em parte", "Bastante", "Quase totalmente"] },
-  { title: "Como se sentiu nas suas relações hoje?", tag: "CONEXÃO", image: "/_cdn/static/26bc07c7-223b-4687-ad2e-36465f86beae.png", scale: ["Desconectado(a)", "Pouco conectado(a)", "Nem conectado(a), nem desconectado(a)", "Conectado(a)", "Muito conectado(a)"] },
-  { title: "Quanto de esperança ou expectativa positiva você sente em relação aos próximos dias?", tag: "ESPERANÇA", image: "/_cdn/static/9d17850e-1bf5-45b5-a450-439b149099bd.png", scale: ["Nenhuma", "Pouca", "Alguma", "Bastante", "Muita"] },
-  { title: "Como você avalia seu bem-estar hoje?", tag: "RETRATO DO DIA", image: "/_cdn/static/4ea3d67d-b9ca-4b61-acb1-f607b735c131.png", scale: ["Muito ruim", "Ruim", "Nem bom, nem ruim", "Bom", "Muito bom"] },
+  { title: "Como você se sentiu ao começar o dia?", tag: "COMEÇO DO DIA", image: staticAsset("dfea85e3-f51e-4696-9dea-bede7bf003c8.png"), scale: ["Muito mal", "Mal", "Nem bem, nem mal", "Bem", "Muito bem"] },
+  { title: "Quanto você percebeu pequenos momentos ou detalhes ao longo do dia?", tag: "PEQUENOS DETALHES", image: staticAsset("14c6929e-918f-47e7-8b96-a86333066021.png"), scale: ["Em nenhum momento", "Raramente", "Em poucos momentos", "Em muitos momentos", "Ao longo de boa parte do dia"] },
+  { title: "Como foi lidar com seus pensamentos hoje?", tag: "MUNDO INTERIOR", image: staticAsset("d6c4a1e0-807b-4b5d-aaf0-480c747a67a0.png"), scale: ["Muito difícil", "Difícil", "Às vezes difícil, às vezes tranquilo", "Tranquilo", "Muito tranquilo"] },
+  { title: "Quando surgiram desafios, como você conseguiu lidar com eles?", tag: "ENFRENTAMENTO", image: staticAsset("0c26faa9-d31e-4bf3-be33-9d0fb58c0a26.png"), scale: ["Não consegui lidar", "Tive muita dificuldade", "Consegui lidar em parte", "Consegui lidar bem", "Lidei com tranquilidade"] },
+  { title: "Com que frequência algo fez bem a você hoje?", tag: "UM RESPIRO BOM", image: staticAsset("2c57513d-04d9-4c8e-89ee-bc898abbb972.png"), scale: ["Em nenhum momento", "Raramente", "Em alguns momentos", "Muitas vezes", "Ao longo de boa parte do dia"] },
+  { title: "Como foi sua energia ao longo do dia?", tag: "RITMO E ENERGIA", image: staticAsset("292a9496-8a3d-4ec4-8f99-c555f80944c8.png"), scale: ["Muito baixa", "Baixa", "Moderada", "Boa", "Muito boa"] },
+  { title: "Quanto seu dia correspondeu ao que você gostaria?", tag: "OLHAR COM GENTILEZA", image: staticAsset("5b683220-ee98-44b6-812d-7a514bfefff7.png"), scale: ["Nada", "Pouco", "Em parte", "Bastante", "Quase totalmente"] },
+  { title: "Como se sentiu nas suas relações hoje?", tag: "CONEXÃO", image: staticAsset("26bc07c7-223b-4687-ad2e-36465f86beae.png"), scale: ["Desconectado(a)", "Pouco conectado(a)", "Nem conectado(a), nem desconectado(a)", "Conectado(a)", "Muito conectado(a)"] },
+  { title: "Quanto de esperança ou expectativa positiva você sente em relação aos próximos dias?", tag: "ESPERANÇA", image: staticAsset("9d17850e-1bf5-45b5-a450-439b149099bd.png"), scale: ["Nenhuma", "Pouca", "Alguma", "Bastante", "Muita"] },
+  { title: "Como você avalia seu bem-estar hoje?", tag: "RETRATO DO DIA", image: staticAsset("4ea3d67d-b9ca-4b61-acb1-f607b735c131.png"), scale: ["Muito ruim", "Ruim", "Nem bom, nem ruim", "Bom", "Muito bom"] },
 ];
 const legacyQuestions = [
   { title: "Como você acordou e se sentiu hoje?", scale: ["Muito difícil", "Um pouco difícil", "Mais ou menos", "Bem", "Muito bem"] },
@@ -42,7 +43,7 @@ const scenes = [
     id: "coragem", emotion: "CORAGEM", title: "Dar um passo sem ter todas as respostas",
     quote: "Coragem não é ausência de medo. Às vezes, é apenas escolher o próximo passo possível.",
     reflection: "Pense em algo que você vem adiando ou atravessando. Qual seria o menor gesto honesto que respeita seus limites hoje?",
-    image: "/_cdn/static/ac3a0c6e-909e-441e-9050-592d531498e3.png",
+    image: staticAsset("ac3a0c6e-909e-441e-9050-592d531498e3.png"),
     cycles: [
       ["Você não precisa enxergar o caminho inteiro para reconhecer o passo que está ao seu alcance.", "Que incerteza merece ser acolhida antes de você decidir o que fazer?"],
       ["Pedir ajuda também pode ser um gesto de coragem.", "Em que parte da caminhada seria possível dividir o peso com alguém?"],
@@ -53,7 +54,7 @@ const scenes = [
     id: "forca", emotion: "FORÇA", title: "Reconhecer o que ajuda a permanecer",
     quote: "Força não é suportar tudo. É perceber o que sustenta você — e o que já precisa de cuidado.",
     reflection: "Observe pessoas, hábitos, lugares e pausas que oferecem apoio. O que pode ser aproximado da sua rotina, mesmo em pequena medida?",
-    image: "/_cdn/static/8c3df4b7-dc87-4f6a-a755-2d5d948ee330.png",
+    image: staticAsset("8c3df4b7-dc87-4f6a-a755-2d5d948ee330.png"),
     cycles: [
       ["Descanso, vínculo e cuidado também são formas de força.", "O que tem sustentado você e merece receber mais espaço?"],
       ["Você não precisa transformar todo cansaço em prova de resistência.", "Que limite seria cuidadoso reconhecer neste momento?"],
@@ -64,7 +65,7 @@ const scenes = [
     id: "sabedoria", emotion: "SABEDORIA", title: "Escutar antes de escolher",
     quote: "Sabedoria não é saber tudo. É criar espaço para compreender melhor o que importa.",
     reflection: "Antes de buscar uma resposta definitiva, tente distinguir o que você sente, o que sabe e o que ainda precisa descobrir.",
-    image: "/_cdn/static/0ebf97a5-8421-427f-9fc6-2b8292f7a156.png",
+    image: staticAsset("0ebf97a5-8421-427f-9fc6-2b8292f7a156.png"),
     cycles: [
       ["Nem toda pergunta precisa de uma resposta imediata.", "O que fica mais claro quando você se permite observar sem pressa?"],
       ["Compreender seus limites também orienta escolhas.", "Que decisão pode esperar até você ter mais clareza ou apoio?"],
@@ -290,7 +291,7 @@ function EntrelinhasApp() {
     </header>
     <section className={styles.hero}>
       <div className={styles.heroText}><span className={styles.eyebrow}>UM MOMENTO PARA VOCÊ · {dateLabel(today)}</span><h1>{firstName ? `${firstName},` : "Hoje,"}<br/><em>como foi estar</em><br/>em você?</h1><p>Nem todo sentimento precisa de uma resposta. Às vezes, só de espaço.</p><div className={styles.heroMeta}><span><span className={styles.liveDot}/> Seu ritmo, suas palavras</span><span className={styles.progressLabel}>{answeredCount} de 10 perguntas respondidas</span><span className={styles.periodBadge}><span className={styles.periodDot}/>{dayPeriod === "morning" ? "MANHÃ" : dayPeriod === "afternoon" ? "TARDE" : dayPeriod === "sunset" ? "ENTARDECER" : "NOITE"}</span></div><div className={styles.progressTrack} role="progressbar" aria-label="Progresso das perguntas respondidas" aria-valuemin={0} aria-valuemax={10} aria-valuenow={answeredCount}><i style={{ width: (answeredCount * 10) + "%" }}/></div></div>
-      <div className={styles.heroImage}><img src="/_cdn/static/4100025b-1e90-4856-a06c-746f790fcbb0.png" alt="Paisagem ilustrada em tons suaves, com luz no horizonte." onError={(e) => { e.currentTarget.style.display = "none"; }}/><div><span>UM LUGAR PARA SE ESCUTAR</span><strong>Respirar também é um jeito de seguir.</strong></div></div>
+      <div className={styles.heroImage}><img src=staticAsset("4100025b-1e90-4856-a06c-746f790fcbb0.png") alt="Paisagem ilustrada em tons suaves, com luz no horizonte." onError={(e) => { e.currentTarget.style.display = "none"; }}/><div><span>UM LUGAR PARA SE ESCUTAR</span><strong>Respirar também é um jeito de seguir.</strong></div></div>
     </section>
     {error && <div className={styles.alert} role="alert">{error}</div>}{notice && <div className={styles.notice} role="status"><Check size={15}/>{notice}</div>}
     <section className={styles.section}>
