@@ -9,7 +9,7 @@ const db = createClient(supabaseUrl, serviceKey, {
   auth: { autoRefreshToken: false, persistSession: false },
 });
 const authClient = createClient(supabaseUrl, anonKey, {
-  auth: { autoRefreshToken: false, persistSession: false },
+  auth: { autoRefreshToken: false, persistSession: false, flowType: "implicit" },
 });
 
 const allowedOrigins = new Set([
@@ -126,6 +126,14 @@ async function login(request: Request): Promise<Response> {
       return json(request, { message: "Não foi possível concluir a migração da conta. Seus registros foram preservados." }, 500);
     }
     user.auth_user_id = created.user.id;
+  } else {
+    // The legacy bcrypt hash remains authoritative during migration. Keep Supabase Auth
+    // synchronized with it so accounts linked by an earlier attempt still accept the old password.
+    const { error: syncError } = await db.auth.admin.updateUserById(user.auth_user_id, { password });
+    if (syncError) {
+      console.error("Auth password synchronization failed", syncError.message);
+      return json(request, { message: "Não foi possível concluir a autenticação. Tente novamente." }, 500);
+    }
   }
 
   await db.from("login_attempts").delete().eq("email", email).eq("success", false);
@@ -170,6 +178,79 @@ async function register(request: Request): Promise<Response> {
   }
   await db.from("wellbeing_preferences").insert({ user_id: user.id }).select();
   return await signInResponse(request, user, password);
+}
+
+async function requestPasswordReset(request: Request): Promise<Response> {
+  const body = superjson.parse(await request.text()) as { email?: string };
+  const email = String(body.email ?? "").trim().toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return json(request, { message: "Informe um e-mail válido." }, 400);
+  }
+
+  const { data: user } = await db.from("users")
+    .select("id,email,auth_user_id")
+    .ilike("email", email)
+    .maybeSingle();
+
+  // Do not reveal whether an email belongs to an account.
+  if (!user) return json(request, { ok: true });
+
+  let authUserId = user.auth_user_id;
+  if (!authUserId) {
+    const temporaryPassword = `${crypto.randomUUID()}-${crypto.randomUUID()}!aA9`;
+    const { data: created, error: createError } = await db.auth.admin.createUser({
+      email: user.email,
+      password: temporaryPassword,
+      email_confirm: true,
+    });
+    if (createError || !created.user) {
+      console.error("Password recovery could not initialize auth account", createError?.message);
+      return json(request, { message: "Não foi possível iniciar a recuperação desta conta. Tente novamente mais tarde." }, 503);
+    }
+    const { error: linkError } = await db.from("users")
+      .update({ auth_user_id: created.user.id })
+      .eq("id", user.id);
+    if (linkError) {
+      await db.auth.admin.deleteUser(created.user.id);
+      console.error("Password recovery could not link auth account", linkError.message);
+      return json(request, { message: "Não foi possível iniciar a recuperação desta conta. Tente novamente mais tarde." }, 503);
+    }
+    authUserId = created.user.id;
+  }
+
+  const { error } = await authClient.auth.resetPasswordForEmail(user.email, {
+    redirectTo: "https://robsonc4rv4lho.github.io/entrelinhas-apk/login?reset=1",
+  });
+  if (error) {
+    console.error("Supabase password recovery email failed", error.message);
+    return json(request, { message: "O serviço de e-mail não conseguiu enviar o link agora. Tente novamente mais tarde." }, 503);
+  }
+  return json(request, { ok: true });
+}
+
+async function resetPassword(request: Request): Promise<Response> {
+  const current = await currentUser(request);
+  if (!current) return json(request, { message: "O link expirou ou não é válido. Solicite uma nova recuperação." }, 401);
+
+  const body = superjson.parse(await request.text()) as { newPassword?: string };
+  const newPassword = String(body.newPassword ?? "");
+  if (newPassword.length < 8) {
+    return json(request, { message: "Use uma senha com pelo menos 8 caracteres." }, 400);
+  }
+
+  // Update the legacy bcrypt hash as well: it remains the bridge for existing accounts.
+  const passwordHash = await bcrypt.hash(newPassword, 10);
+  const { error: hashError } = await db.from("user_passwords")
+    .upsert({ user_id: current.user.id, password_hash: passwordHash }, { onConflict: "user_id" });
+  if (hashError) throw hashError;
+
+  const { error } = await db.auth.admin.updateUserById(current.authUser.id, { password: newPassword });
+  if (error) throw error;
+
+  await db.from("login_attempts").delete()
+    .eq("email", String(current.user.email).toLowerCase())
+    .eq("success", false);
+  return json(request, { ok: true });
 }
 
 async function refreshAuth(request: Request): Promise<Response> {
@@ -371,8 +452,8 @@ async function handle(request: Request): Promise<Response> {
     if (route === "auth/session" && request.method === "GET") return await session(request);
     if (route === "auth/refresh" && request.method === "POST") return await refreshAuth(request);
     if (route === "auth/logout" && request.method === "POST") return await logout(request);
-    if (route === "auth/request_password_reset" && request.method === "POST") return json(request, { message: "A recuperação de senha será ativada após configurar o envio seguro de e-mails." }, 503);
-    if (route === "auth/reset_password" && request.method === "POST") return json(request, { message: "A recuperação de senha ainda não está configurada." }, 503);
+    if (route === "auth/request_password_reset" && request.method === "POST") return await requestPasswordReset(request);
+    if (route === "auth/reset_password" && request.method === "POST") return await resetPassword(request);
     if (route === "wellbeing_entries" && request.method === "GET") return await entriesGet(request);
     if (route === "wellbeing_entries" && request.method === "POST") return await entriesPost(request);
     if (route === "wellbeing_reflections" && request.method === "GET") return await reflectionsGet(request);
