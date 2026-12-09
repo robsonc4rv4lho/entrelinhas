@@ -2,6 +2,7 @@ import superjson from "superjson";
 
 const API_BASE = "https://qwzbzwxzczckkwgqyhzi.supabase.co/functions/v1/entrelinhas-api";
 const AUTH_KEY = "entrelinhas.auth.v1";
+const RECOVERY_KEY = "entrelinhas.auth.recovery.v1";
 const nativeFetch = window.fetch.bind(window);
 
 type AuthTokens = { access_token: string; refresh_token: string; expires_at?: number };
@@ -19,12 +20,37 @@ function saveTokens(tokens: AuthTokens) {
   localStorage.setItem(AUTH_KEY, JSON.stringify(tokens));
 }
 
+function consumeRecoveryLink() {
+  const params = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+  const accessToken = params.get("access_token");
+  const refreshToken = params.get("refresh_token");
+  if (params.get("type") !== "recovery" || !accessToken || !refreshToken) return;
+
+  const expiresIn = Number(params.get("expires_in") || 3600);
+  const expiresAt = Number(params.get("expires_at")) || Math.floor(Date.now() / 1000) + expiresIn;
+  saveTokens({ access_token: accessToken, refresh_token: refreshToken, expires_at: expiresAt });
+  localStorage.setItem(RECOVERY_KEY, "1");
+  window.history.replaceState({}, document.title, window.location.pathname + window.location.search);
+}
+
+consumeRecoveryLink();
+
+export function hasPasswordRecoverySession(): boolean {
+  return localStorage.getItem(RECOVERY_KEY) === "1" && !!readTokens()?.access_token;
+}
+
+export function clearPasswordRecoverySession() {
+  localStorage.removeItem(RECOVERY_KEY);
+  localStorage.removeItem(AUTH_KEY);
+}
+
 export function storeEntrelinhasAuth(tokens: AuthTokens) {
   saveTokens(tokens);
 }
 
 export function clearEntrelinhasAuth() {
   localStorage.removeItem(AUTH_KEY);
+  localStorage.removeItem(RECOVERY_KEY);
 }
 
 let refreshPromise: Promise<boolean> | null = null;
@@ -76,11 +102,11 @@ window.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
 
   let response = await send();
   const publicAuthRoute = route.startsWith("auth/login_with_password") ||
-    route.startsWith("auth/register_with_password") || route.startsWith("auth/refresh");
+    route.startsWith("auth/register_with_password") ||
+    route.startsWith("auth/request_password_reset") ||
+    route.startsWith("auth/refresh");
   if (response.status === 401 && !publicAuthRoute && await refreshTokens()) {
     response = await send();
   }
   return response;
 }) as typeof window.fetch;
-
-export {};
