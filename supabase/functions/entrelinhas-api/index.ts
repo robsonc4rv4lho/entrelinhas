@@ -187,6 +187,8 @@ async function session(request: Request): Promise<Response> {
 }
 
 async function logout(request: Request): Promise<Response> {
+  const token = request.headers.get("authorization")?.replace(/^Bearer\s+/i, "");
+  if (token) await db.auth.admin.signOut(token, "global");
   return json(request, { success: true });
 }
 
