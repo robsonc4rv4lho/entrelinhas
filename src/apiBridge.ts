@@ -27,7 +27,15 @@ export function clearEntrelinhasAuth() {
   localStorage.removeItem(AUTH_KEY);
 }
 
-async function refreshTokens(): Promise<boolean> {
+let refreshPromise: Promise<boolean> | null = null;
+
+function refreshTokens(): Promise<boolean> {
+  if (refreshPromise) return refreshPromise;
+  refreshPromise = performRefresh().finally(() => { refreshPromise = null; });
+  return refreshPromise;
+}
+
+async function performRefresh(): Promise<boolean> {
   const current = readTokens();
   if (!current?.refresh_token) return false;
 
