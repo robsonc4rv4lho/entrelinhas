@@ -1,32 +1,88 @@
-# Entrelinhas — Android independente
+# Entrelinhas
 
-Este repositório é a base de trabalho para separar o aplicativo Android da infraestrutura nativa do Floot, preservando o produto original.
+**Um lugar para se escutar.**
 
-## Estado inicial
+O Entrelinhas é um espaço pessoal de check-in diário para observar como foi o dia, reconhecer emoções e acompanhar mudanças ao longo do tempo com acolhimento, clareza e respeito ao próprio ritmo.
 
-- Aplicativo: Entrelinhas
-- Application ID Android: `com.robsoncarvalho.entrelinhas`
-- Idioma: pt-BR
-- Fonte original: projeto Floot de propriedade do mantenedor
-- Objetivo: manter a experiência e migrar infraestrutura com segurança, sem perder contas ou registros.
+**Idealizado por Robson Carvalho.**
 
-## Regras de migração
+## O que é
 
-1. Não remover nem alterar o projeto publicado no Floot durante a migração.
-2. Fazer backup verificável do banco antes de qualquer mudança de infraestrutura.
-3. Preservar contratos das rotas e formatos de dados até haver plano de migração compatível.
-4. Não incluir segredos, tokens, chaves privadas, dumps com dados pessoais ou credenciais neste repositório.
-5. Remover dependências do runtime Floot somente depois de identificar e substituir cada serviço.
-6. Validar autenticação, histórico, relatórios, imagens, temas e notificações antes de distribuir um APK.
+O aplicativo propõe uma pausa breve ao final do dia. Por meio de **exatamente 10 perguntas autorais e curtas**, a pessoa pode registrar percepções sobre:
 
-## Dependências a substituir
+1. Emoções
+2. Preocupações
+3. Energia
+4. Descanso
+5. Enfrentamento dos desafios
+6. Conexão com outras pessoas
+7. Momentos agradáveis
+8. Autocuidado
+9. Satisfação diária
+10. Sentido pessoal
 
-- Banco PostgreSQL gerenciado pelo Floot e variável de conexão.
-- Sessões/autenticação e segredos de assinatura.
-- Armazenamento de imagens servido por `/_cdn/`.
-- Push e serviços agendados, quando usados.
-- Camada nativa de roteamento/deep links do Floot no Android.
+As respostas formam um registro pessoal que pode ser consultado no histórico e observado em tendências semanais. Dias sem resposta são tratados como ausentes — nunca como pontuação zero.
 
-## Situação
+## Uma ferramenta de autorreflexão, não de diagnóstico
 
-Este commit inicial documenta a migração. O código-fonte completo ainda precisa ser espelhado e conferido; não representa uma migração concluída nem um APK pronto.
+As perguntas são autorais e **não constituem um instrumento clínico validado**. O marcador apresentado pelo aplicativo é somente um resumo matemático exploratório do autorrelato.
+
+O Entrelinhas:
+- não diagnostica doenças;
+- não identifica nem presume as causas dos sentimentos;
+- não classifica risco clínico por pontuação;
+- não substitui psicólogo, médico ou qualquer acompanhamento profissional;
+- não alega eficácia terapêutica nem validação científica.
+
+Os resultados devem ser lidos como apoio à observação pessoal, nunca como avaliação clínica ou definição sobre quem está usando o aplicativo.
+
+## Cuidado e apoio
+
+O aplicativo mantém acessíveis os contatos:
+- **CVV — 188:** apoio emocional.
+- **SAMU — 192:** emergências de saúde.
+
+Esses contatos também devem estar disponíveis na tela de login. O Entrelinhas não é um serviço de emergência.
+
+## Privacidade e dados
+
+Os registros são associados à conta da pessoa e sincronizados para permitir continuidade entre dispositivos. O aplicativo deve explicar com clareza onde e como os dados são armazenados e oferecer uma opção para apagar os registros.
+
+Não inclua neste repositório senhas, tokens, chaves privadas, credenciais ou dados pessoais. A proteção das informações pessoais é parte essencial do projeto.
+
+## Experiência e acessibilidade
+
+A experiência é mobile-first, com uma identidade visual serena em azul profundo e violeta. A interface busca reduzir esforço mental e manter a reflexão simples, acolhedora e sem julgamentos.
+
+Princípios de interface:
+- exatamente dez perguntas no check-in, sem questionários extras;
+- linguagem clara, acolhedora e sem pressão por sequências perfeitas;
+- hierarquia visual consistente e uma ação principal por contexto;
+- foco visível, contraste adequado, semântica e alvos de toque confortáveis;
+- respeito à preferência por movimento reduzido;
+- dias sem resposta apresentados como ausentes;
+- temas por período do dia sem alterar a estrutura da jornada.
+
+A tela de login utiliza um carrossel automático de dez ilustrações e apresenta a assinatura **“Idealizado por Robson Carvalho”**.
+
+## Plataforma
+
+O projeto reúne a experiência web e a preparação da versão Android independente, com infraestrutura de autenticação e dados baseada no Supabase.
+
+- **Aplicativo:** Entrelinhas
+- **Idioma:** português do Brasil (pt-BR)
+- **Identificador Android:** `com.robsoncarvalho.entrelinhas`
+- **Site:** https://robsonc4rv4lho.github.io/entrelinhas-apk/
+- **Código-fonte:** https://github.com/robsonc4rv4lho/entrelinhas
+
+## Diretrizes para evolução
+
+- Preservar os registros e a continuidade da experiência.
+- Não adicionar questionários além das dez perguntas autorais.
+- Não introduzir diagnóstico, classificação clínica ou inferência automática de risco.
+- Qualquer análise futura por IA deverá ser opcional, mediante consentimento explícito, e não poderá apresentar conclusões clínicas.
+- Priorizar privacidade, acessibilidade, clareza e segurança emocional em toda decisão de produto.
+
+---
+
+*Entrelinhas — um lugar para se escutar.*
