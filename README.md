@@ -65,15 +65,15 @@ Princípios de interface:
 
 A tela de login utiliza um carrossel automático de dez ilustrações e apresenta a assinatura **“Idealizado por Robson Carvalho”**.
 
-## Plataforma
+## Acesso e código-fonte
 
-O projeto reúne a experiência web e a preparação da versão Android independente, com infraestrutura de autenticação e dados baseada no Supabase.
+O Entrelinhas é, antes de tudo, uma experiência web acessível pelo navegador. O mesmo projeto também contempla a versão Android, mantendo a continuidade dos registros por meio da infraestrutura de autenticação e dados baseada no Supabase.
 
 - **Aplicativo:** Entrelinhas
 - **Idioma:** português do Brasil (pt-BR)
 - **Identificador Android:** `com.robsoncarvalho.entrelinhas`
-- **Site:** https://robsonc4rv4lho.github.io/entrelinhas-apk/
-- **Código-fonte:** https://github.com/robsonc4rv4lho/entrelinhas
+- **Site oficial:** https://robsonc4rv4lho.github.io/entrelinhas/
+- **Repositório do projeto (código-fonte):** https://github.com/robsonc4rv4lho/entrelinhas
 
 ## Diretrizes para evolução
 
