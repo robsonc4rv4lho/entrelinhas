@@ -22,7 +22,7 @@ function EntryGate() {
   const hasAccount = authState.type === "authenticated" && !authState.user.isAnonymous;
   if (hasAccount || guestMode) return <HomePage />;
   return <WelcomePage onContinueOffline={() => {
-    localStorage.setItem("entrelinhas.access-choice", "guest");
+    setOfflineAccess();
     setGuestMode(true);
   }} />;
 }
