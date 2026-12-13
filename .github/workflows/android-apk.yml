@@ -111,6 +111,9 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleDebug
 
+      - name: Prepare public APK filename
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk android/app/build/outputs/apk/debug/entrelinhas.apk
+
       - name: Publish APK on GitHub Releases
         uses: softprops/action-gh-release@v2
         with:
@@ -120,8 +123,7 @@ jobs:
             APK oficial do Entrelinhas. Baixe e instale no Android.
             Esta publicação é atualizada automaticamente a cada build da branch main.
           target_commitish: main
-          files: android/app/build/outputs/apk/debug/app-debug.apk
-          name: entrelinhas.apk
+          files: android/app/build/outputs/apk/debug/entrelinhas.apk
           overwrite_files: true
           make_latest: true
         env:
