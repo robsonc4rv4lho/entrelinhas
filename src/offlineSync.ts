@@ -1,5 +1,5 @@
 import superjson from "superjson";
-import { ensureDeviceSession } from "./apiBridge";
+import { ensureDeviceSession, getActiveStorageScope, isAccountMode } from "./apiBridge";
 import { finishClear, getPendingEntries, hasClearPending, markEntrySynced } from "./offlineStore";
 
 async function send(path: string, body?: unknown): Promise<boolean> {
@@ -17,19 +17,20 @@ async function send(path: string, body?: unknown): Promise<boolean> {
 }
 
 export async function syncPendingEntries(): Promise<boolean> {
-  if (!navigator.onLine) return false;
+  if (!navigator.onLine || !isAccountMode()) return false;
   const user = await ensureDeviceSession();
-  if (!user) return false;
+  if (!user || user.isAnonymous) return false;
 
-  if (await hasClearPending()) {
+  const scope = getActiveStorageScope();
+  if (await hasClearPending(scope)) {
     if (!await send("wellbeing_clear", {})) return false;
-    await finishClear();
+    await finishClear(scope);
   }
 
-  for (const entry of await getPendingEntries()) {
-    const { syncStatus: _syncStatus, ...payload } = entry;
+  for (const entry of await getPendingEntries(scope)) {
+    const { scope: _scope, syncStatus: _syncStatus, ...payload } = entry;
     if (!await send("wellbeing_entries", payload)) return false;
-    await markEntrySynced(entry.entryDate, entry);
+    await markEntrySynced(entry.entryDate, entry, scope);
   }
   return true;
 }
