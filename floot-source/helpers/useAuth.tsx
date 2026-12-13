@@ -9,7 +9,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { getSession } from "../endpoints/auth/session_GET.schema";
 import { postLogout } from "../endpoints/auth/logout_POST.schema";
 import { User } from "./User";
-import { clearEntrelinhasAuth, ensureDeviceSession } from "../../src/apiBridge";
+import { clearAccessChoice, clearEntrelinhasAuth, ensureDeviceSession, getAccessChoice } from "../../src/apiBridge";
 
 // React Query key for auth session. Make sure to optimistically update user infos using this.
 export const AUTH_QUERY_KEY = ["auth", "session"] as const;
@@ -71,7 +71,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
   useEffect(() => {
     let active = true;
     const restoreDevice = () => {
-      if (!navigator.onLine) return;
+      if (!navigator.onLine || getAccessChoice() !== "account") return;
       void ensureDeviceSession().then((user) => {
         if (active && user) queryClient.setQueryData(AUTH_QUERY_KEY, user);
       });
