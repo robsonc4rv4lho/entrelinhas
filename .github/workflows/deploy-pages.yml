@@ -1,10 +1,9 @@
 name: Deploy Entrelinhas to GitHub Pages
 
 on:
-  workflow_run:
-    workflows: ["Deploy Entrelinhas API"]
-    types: [completed]
+  push:
     branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -17,17 +16,16 @@ concurrency:
 
 jobs:
   deploy:
-    if: ${{ github.event.workflow_run.conclusion == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: Checkout the API deployment commit
+      - name: Checkout current main commit
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.workflow_run.head_sha }}
+          ref: ${{ github.sha }}
 
       - name: Vendor original visual assets into the repository
         run: |
