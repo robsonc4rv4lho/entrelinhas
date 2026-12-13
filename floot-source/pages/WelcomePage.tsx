@@ -13,7 +13,7 @@ export default function WelcomePage({ onContinueOffline }: { onContinueOffline: 
       <p className={styles.intro}>Você já possui cadastro?</p>
       <button className={styles.primary} onClick={() => navigate("/login")}>Sim, quero entrar na minha conta</button>
       <button className={styles.secondary} onClick={onContinueOffline}>Não, quero começar sem cadastro</button>
-      <p className={styles.note}>Você pode usar o Entrelinhas sem internet. Seus registros ficam salvos neste aparelho e, quando houver conexão, a sincronização poderá acontecer automaticamente.</p>
+      <p className={styles.note}>Sem cadastro, seus registros ficam somente neste aparelho. Para sincronizar entre dispositivos, entre ou crie uma conta. Registros locais não são transferidos automaticamente para uma conta.</p>
     </section>
     <footer>ENTRELINHAS · AUTOCONHECIMENTO SEM RÓTULOS</footer>
   </main>;
