@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { User } from "../../helpers/User";
 import superjson from "superjson";
-import { storeEntrelinhasAuth } from "../../../src/apiBridge";
+import { setAccountAccess, storeEntrelinhasAuth } from "../../../src/apiBridge";
 
 export const schema = z.object({
   email: z.string().email("Email is required"),
@@ -36,6 +36,7 @@ export const schema = z.object({
    35	
    36	  const payload = superjson.parse<OutputType & { access_token: string; refresh_token: string; expires_at?: number }>(await result.text());
   storeEntrelinhasAuth(payload);
+  setAccountAccess(payload.user.id);
   return payload;
    37	};
    38

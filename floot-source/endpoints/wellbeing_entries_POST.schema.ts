@@ -3,6 +3,7 @@ import superjson from "superjson";
 import { calcularIndiceExploratorio, VERSAO_MAPA_AUTORRELATO } from "../helpers/who5-explorer";
 import { saveLocalEntry, getLocalEntries } from "../../src/offlineStore";
 import { syncPendingEntries } from "../../src/offlineSync";
+import { getActiveStorageScope, isAccountMode } from "../../src/apiBridge";
 
 export const schema = z.object({
   entryDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
@@ -24,6 +25,7 @@ export const postWellbeingEntry = async (body: InputType, _init?: RequestInit): 
     questionSnapshot: input.questionSnapshot ?? null,
     tipoCalculo: "registro-novo",
   };
+  const scope = getActiveStorageScope();
   await saveLocalEntry({
     id: `local-${input.entryDate}`,
     entryDate: input.entryDate,
@@ -33,8 +35,8 @@ export const postWellbeingEntry = async (body: InputType, _init?: RequestInit): 
     who5RawScore: null,
     who5PercentScore: null,
     resultadoWho5,
-  });
-  const synced = await syncPendingEntries();
-  const saved = (await getLocalEntries()).find((entry) => entry.entryDate === input.entryDate);
+  }, scope);
+  const synced = isAccountMode() ? await syncPendingEntries() : false;
+  const saved = (await getLocalEntries(scope)).find((entry) => entry.entryDate === input.entryDate);
   return { success: true, who5RawScore: saved?.who5RawScore ?? null, who5PercentScore: saved?.who5PercentScore ?? null, synced };
 };

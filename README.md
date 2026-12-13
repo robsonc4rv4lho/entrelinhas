@@ -54,7 +54,7 @@ Esses contatos também devem estar disponíveis na tela de login. O Entrelinhas 
 
 ## Privacidade e dados
 
-Os registros são salvos primeiro no próprio aparelho, sem exigir cadastro, e continuam disponíveis sem internet. Quando houver conexão, o aplicativo cria uma identidade anônima exclusiva daquela instalação e sincroniza os registros com o Supabase. Os dados locais são mantidos após a sincronização. Como não há conta com e-mail ou senha, a identidade anônima não pode ser recuperada em outro aparelho se o aplicativo for desinstalado ou os dados forem apagados.
+O Entrelinhas oferece duas modalidades independentes. **Sem cadastro**, os registros ficam somente no aparelho e não são enviados à nuvem. **Com conta**, os registros são salvos localmente primeiro e sincronizados com o Supabase quando há conexão, sempre vinculados à conta autenticada. O histórico local de cada conta fica separado do modo sem cadastro e de outras contas usadas no mesmo aparelho. Registros feitos sem cadastro não são transferidos automaticamente ao entrar em uma conta. Dados locais podem ser perdidos se o aplicativo for desinstalado ou os dados do navegador/aparelho forem apagados.
 
 Não inclua neste repositório senhas, tokens, chaves privadas, credenciais ou dados pessoais. A proteção das informações pessoais é parte essencial do projeto.
 
@@ -75,7 +75,7 @@ A tela de login utiliza um carrossel automático de dez ilustrações e apresent
 
 ## Acesso e código-fonte
 
-O Entrelinhas é, antes de tudo, uma experiência web acessível pelo navegador. O mesmo projeto também contempla a versão Android. A versão Android funciona offline, mantém o histórico no aparelho e sincroniza com o Supabase quando a conexão retorna, sem solicitar cadastro ou login.
+O Entrelinhas é, antes de tudo, uma experiência web acessível pelo navegador. O mesmo projeto também contempla a versão Android. A versão Android funciona offline, mantém o histórico local e oferece acesso sem cadastro. Nessa modalidade, os registros permanecem no aparelho. Para sincronizar com a nuvem e acessar o histórico em outros dispositivos, é necessário entrar ou criar uma conta. A versão web precisa ser carregada ao menos uma vez com internet; depois disso, os registros podem ser usados localmente enquanto a página permanecer disponível no navegador.
 
 - **Aplicativo:** Entrelinhas
 - **Idioma:** português do Brasil (pt-BR)
