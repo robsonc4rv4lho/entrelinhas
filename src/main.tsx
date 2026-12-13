@@ -9,10 +9,16 @@ import AdminPage from "../floot-source/pages/admin";
 import { IndependentProviders } from "./IndependentProviders";
 import { useAuth } from "../floot-source/helpers/useAuth";
 import WelcomePage from "../floot-source/pages/WelcomePage";
+import { getAccessChoice, setOfflineAccess } from "./apiBridge";
 
 function EntryGate() {
   const { authState } = useAuth();
-  const [guestMode, setGuestMode] = React.useState(() => localStorage.getItem("entrelinhas.access-choice") === "guest");
+  const [guestMode, setGuestMode] = React.useState(() => getAccessChoice() === "guest");
+  React.useEffect(() => {
+    const updateChoice = () => setGuestMode(getAccessChoice() === "guest");
+    window.addEventListener("entrelinhas-access-change", updateChoice);
+    return () => window.removeEventListener("entrelinhas-access-change", updateChoice);
+  }, []);
   const hasAccount = authState.type === "authenticated" && !authState.user.isAnonymous;
   if (hasAccount || guestMode) return <HomePage />;
   return <WelcomePage onContinueOffline={() => {
