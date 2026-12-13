@@ -35,6 +35,7 @@ export const schema = z.object({
    34	
    35	  const payload = superjson.parse<OutputType & { access_token: string; refresh_token: string; expires_at?: number }>(await result.text());
   storeEntrelinhasAuth(payload);
+  setAccountAccess(payload.user.id);
   return payload;
    36	};
    37
