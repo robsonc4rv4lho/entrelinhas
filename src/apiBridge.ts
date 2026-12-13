@@ -4,6 +4,44 @@ const API_BASE = "https://qwzbzwxzczckkwgqyhzi.supabase.co/functions/v1/entrelin
 const API_KEY = "sb_publishable_N-UiRiiAu0wDNw5FgbPfzw_K-niO7lA";
 const AUTH_KEY = "entrelinhas.auth.v1";
 const RECOVERY_KEY = "entrelinhas.auth.recovery.v1";
+const ACCESS_CHOICE_KEY = "entrelinhas.access-choice";
+const ACCOUNT_ID_KEY = "entrelinhas.account-id";
+const ACCESS_CHANGE_EVENT = "entrelinhas-access-change";
+
+export function getAccessChoice(): "guest" | "account" | null {
+  const choice = localStorage.getItem(ACCESS_CHOICE_KEY);
+  return choice === "guest" || choice === "account" ? choice : null;
+}
+
+function notifyAccessChange() {
+  window.dispatchEvent(new Event(ACCESS_CHANGE_EVENT));
+}
+
+export function setOfflineAccess() {
+  localStorage.setItem(ACCESS_CHOICE_KEY, "guest");
+  localStorage.removeItem(ACCOUNT_ID_KEY);
+  notifyAccessChange();
+}
+
+export function setAccountAccess(userId: number) {
+  localStorage.setItem(ACCESS_CHOICE_KEY, "account");
+  localStorage.setItem(ACCOUNT_ID_KEY, String(userId));
+  notifyAccessChange();
+}
+
+export function clearAccessChoice() {
+  localStorage.removeItem(ACCESS_CHOICE_KEY);
+  localStorage.removeItem(ACCOUNT_ID_KEY);
+  notifyAccessChange();
+}
+
+export function isAccountMode(): boolean {
+  return getAccessChoice() === "account" && !!localStorage.getItem(ACCOUNT_ID_KEY);
+}
+
+export function getActiveStorageScope(): string {
+  return isAccountMode() ? `account:${localStorage.getItem(ACCOUNT_ID_KEY)}` : "offline";
+}
 const nativeFetch = window.fetch.bind(window);
 
 type AuthTokens = { access_token: string; refresh_token: string; expires_at?: number };
@@ -59,48 +97,37 @@ type DeviceUser = { id: number; email: string; displayName: string; avatarUrl: s
 let deviceSessionPromise: Promise<DeviceUser | null> | null = null;
 
 export function ensureDeviceSession(): Promise<DeviceUser | null> {
+  if (!isAccountMode()) return Promise.resolve(null);
   if (deviceSessionPromise) return deviceSessionPromise;
   deviceSessionPromise = createDeviceSession().finally(() => { deviceSessionPromise = null; });
   return deviceSessionPromise;
 }
 
 async function createDeviceSession(): Promise<DeviceUser | null> {
-  const current = readTokens();
+  if (!isAccountMode()) return null;
   const headers = new Headers({ apikey: API_KEY, "Content-Type": "application/json" });
-  if (current?.access_token) {
-    const readSession = async () => {
-      const tokens = readTokens();
-      if (!tokens?.access_token) return null;
-      const response = await nativeFetch(`${API_BASE}/auth/session`, { headers: { ...Object.fromEntries(headers), Authorization: `Bearer ${tokens.access_token}` }, signal: AbortSignal.timeout(8000) });
-      if (!response.ok) return response.status === 401 ? "expired" as const : null;
-      const body = superjson.parse<{ user: DeviceUser }>(await response.text());
-      return body.user;
-    };
-    try {
-      const user = await readSession();
-      if (user && user !== "expired") return user;
-      if (user !== "expired") return null;
-      const refreshed = await refreshTokens();
-      if (!refreshed) {
-        if (readTokens()) return null;
-      } else {
-        const refreshedUser = await readSession();
-        if (refreshedUser && refreshedUser !== "expired") return refreshedUser;
-        if (refreshedUser !== "expired") return null;
-      }
-    } catch {
-      return null;
-    }
-    clearEntrelinhasAuth();
-  }
+
+  const readSession = async (): Promise<DeviceUser | "expired" | null> => {
+    const tokens = readTokens();
+    if (!tokens?.access_token) return null;
+    const response = await nativeFetch(`${API_BASE}/auth/session`, {
+      headers: { ...Object.fromEntries(headers), Authorization: `Bearer ${tokens.access_token}` },
+      signal: AbortSignal.timeout(8000),
+    });
+    if (!response.ok) return response.status === 401 ? "expired" : null;
+    const body = superjson.parse<{ user: DeviceUser }>(await response.text());
+    return body.user;
+  };
 
   try {
-    const response = await nativeFetch(`${API_BASE}/auth/anonymous`, { method: "POST", headers, signal: AbortSignal.timeout(8000) });
-    if (!response.ok) return null;
-    const body = superjson.parse<{ user: { id: number; email: string; displayName: string; avatarUrl: string | null; role: "user" | "admin"; isAnonymous?: boolean }; access_token: string; refresh_token: string; expires_at?: number }>(await response.text());
-    if (!body.access_token || !body.refresh_token || !body.user) return null;
-    saveTokens({ access_token: body.access_token, refresh_token: body.refresh_token, expires_at: body.expires_at });
-    return body.user;
+    let user = await readSession();
+    if (user === "expired") {
+      if (!await refreshTokens()) return null;
+      user = await readSession();
+    }
+    if (!user || user === "expired" || user.isAnonymous) return null;
+    setAccountAccess(user.id);
+    return user;
   } catch {
     return null;
   }
