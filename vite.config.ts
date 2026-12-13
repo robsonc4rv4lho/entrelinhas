@@ -1,7 +1,7 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 
-const base = process.env.GITHUB_PAGES === "true" ? "/entrelinhas-apk/" : "/";
+const base = process.env.GITHUB_PAGES === "true" ? "/entrelinhas/" : "/";
 
 export default defineConfig({
   base,
