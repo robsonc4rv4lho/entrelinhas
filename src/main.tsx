@@ -19,7 +19,7 @@ function EntryGate() {
     window.addEventListener("entrelinhas-access-change", updateChoice);
     return () => window.removeEventListener("entrelinhas-access-change", updateChoice);
   }, []);
-  const hasAccount = authState.type === "authenticated" && !authState.user.isAnonymous;
+  const hasAccount = getAccessChoice() === "account" || (authState.type === "authenticated" && !authState.user.isAnonymous);
   if (hasAccount || guestMode) return <HomePage />;
   return <WelcomePage onContinueOffline={() => {
     setOfflineAccess();
