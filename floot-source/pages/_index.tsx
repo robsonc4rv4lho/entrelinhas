@@ -140,8 +140,8 @@ function EntrelinhasApp() {
   }, [entries, today]);
   const breathRemaining = Math.max(0, breathDuration - breathElapsed);
   const breathCyclePosition = breathElapsed % 12;
-  const breathPhaseKey = breathCyclePosition < 4 ? "inhale" : breathCyclePosition < 5 ? "hold" : "exhale";
-  const breathPhase = breathPhaseKey === "inhale" ? "Inspire suavemente" : breathPhaseKey === "hold" ? "Pausa tranquila" : "Expire devagar";
+  const breathPhaseKey = breathCyclePosition < 4 ? "inhale" : "exhale";
+  const breathPhase = breathPhaseKey === "inhale" ? "INSPIRE" : "EXPIRE";
 
 
   useEffect(() => {
@@ -310,39 +310,13 @@ function EntrelinhasApp() {
         {modal === "breathing" && <>
           <span className={styles.eyebrow}>UM INTERVALO PARA VOCÊ</span>
           <h2>Pausa de Descompressão</h2>
-          <p className={styles.modalLead}>Acompanhe o panda e a flor. Inspire e expire suavemente, sem forçar o ritmo. Se preferir, respire naturalmente.</p>
+          <p className={styles.modalLead}>Acompanhe o círculo. Inspire e expire suavemente, sem forçar o ritmo. Se preferir, respire naturalmente.</p>
           <div className={styles.durationChoices}>{[{label:"1 min",seconds:60},{label:"2 min",seconds:120},{label:"5 min",seconds:300}].map((o) => <button key={o.seconds} disabled={breathRunning} className={breathDuration === o.seconds ? styles.durationActive : ""} onClick={() => { setBreathDuration(o.seconds); setBreathElapsed(0); }}>{o.label}</button>)}</div>
           <div className={styles.breathingStage}>
-            <div className={styles.pandaScene} data-phase={breathRunning ? breathPhaseKey : "rest"} role="img" aria-label={breathRunning ? breathPhase : "Panda segurando uma flor"}>
-              <svg viewBox="0 0 240 210" className={styles.pandaArt} xmlns="http://www.w3.org/2000/svg">
-                <ellipse cx="120" cy="190" rx="72" ry="10" fill="#000" opacity=".12"/>
-                <g className={styles.pandaBody}>
-                  <ellipse cx="120" cy="145" rx="48" ry="43" fill="#f5f1e9" stroke="#d7d0c7" strokeWidth="2"/>
-                  <ellipse cx="86" cy="151" rx="18" ry="28" fill="#24232b" transform="rotate(24 86 151)"/>
-                  <ellipse cx="154" cy="151" rx="18" ry="28" fill="#24232b" transform="rotate(-24 154 151)"/>
-                  <circle cx="120" cy="78" r="59" fill="#f8f5ee" stroke="#d7d0c7" strokeWidth="2"/>
-                  <circle cx="78" cy="35" r="21" fill="#24232b"/><circle cx="162" cy="35" r="21" fill="#24232b"/>
-                  <ellipse cx="96" cy="80" rx="16" ry="23" fill="#24232b" transform="rotate(28 96 80)"/>
-                  <ellipse cx="144" cy="80" rx="16" ry="23" fill="#24232b" transform="rotate(-28 144 80)"/>
-                  <circle cx="100" cy="79" r="5" fill="#fff"/><circle cx="140" cy="79" r="5" fill="#fff"/>
-                  <ellipse cx="120" cy="96" rx="8" ry="6" fill="#24232b"/>
-                  <path d="M120 102 Q111 113 103 105 M120 102 Q129 113 137 105" fill="none" stroke="#24232b" strokeWidth="3" strokeLinecap="round"/>
-                  <path d="M154 137 Q169 119 177 130" fill="none" stroke="#24232b" strokeWidth="13" strokeLinecap="round"/>
-                </g>
-                <g className={styles.pandaFlower}>
-                  <path d="M174 133 Q180 111 190 91" fill="none" stroke="#6f9b69" strokeWidth="4" strokeLinecap="round"/>
-                  <path d="M181 115 Q166 105 165 116 Q173 124 181 115" fill="#86ad78"/>
-                  <g transform="translate(191 83)">
-                    <ellipse cy="-12" rx="7" ry="12" fill="#eaa2bd"/><ellipse cy="12" rx="7" ry="12" fill="#eaa2bd"/>
-                    <ellipse cx="-12" rx="12" ry="7" fill="#eaa2bd"/><ellipse cx="12" rx="12" ry="7" fill="#eaa2bd"/>
-                    <ellipse cx="-9" cy="-9" rx="7" ry="10" transform="rotate(-45 -9 -9)" fill="#f2b5ca"/>
-                    <ellipse cx="9" cy="-9" rx="7" ry="10" transform="rotate(45 9 -9)" fill="#f2b5ca"/>
-                    <circle r="6" fill="#f4c96b"/>
-                  </g>
-                </g>
-              </svg>
+            <div className={styles.breathCircleWrap} data-period={dayPeriod}>
+              <div className={styles.breathCircle} data-phase={breathRunning ? breathPhaseKey : "rest"} aria-hidden="true" />
             </div>
-            <strong className={styles.breathInstruction}>{breathElapsed >= breathDuration ? "Pausa concluída" : breathRunning ? breathPhase : "Quando quiser, comece"}</strong>
+            <strong className={styles.breathInstruction}>{breathElapsed >= breathDuration ? "Pausa concluída" : breathRunning ? breathPhase : "QUANDO QUISER, COMECE"}</strong>
             <strong className={styles.breathTimer}>{String(Math.floor(breathRemaining / 60)).padStart(2,"0")}:{String(breathRemaining % 60).padStart(2,"0")}</strong>
             <p>{breathElapsed >= breathDuration ? "Obrigado por reservar esse momento." : "Não precisa prender o ar. Pare quando quiser."}</p>
           </div>
