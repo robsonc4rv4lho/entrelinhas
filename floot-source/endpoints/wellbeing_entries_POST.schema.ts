@@ -3,6 +3,7 @@ import superjson from "superjson";
 import { calcularIndiceExploratorio, VERSAO_MAPA_AUTORRELATO } from "../helpers/who5-explorer";
 import { saveLocalEntry, getLocalEntries } from "../../src/offlineStore";
 import { syncPendingEntries } from "../../src/offlineSync";
+import { getActiveStorageScope, isAccountMode } from "../../src/apiBridge";
 
 export const schema = z.object({
   entryDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
@@ -24,6 +25,7 @@ export const postWellbeingEntry = async (body: InputType, _init?: RequestInit): 
     questionSnapshot: input.questionSnapshot ?? null,
     tipoCalculo: "registro-novo",
   };
+  const scope = getActiveStorageScope();
   await saveLocalEntry({
     id: `local-${input.entryDate}`,
     entryDate: input.entryDate,
