@@ -35,8 +35,8 @@ export const postWellbeingEntry = async (body: InputType, _init?: RequestInit): 
     who5RawScore: null,
     who5PercentScore: null,
     resultadoWho5,
-  });
-  const synced = await syncPendingEntries();
-  const saved = (await getLocalEntries()).find((entry) => entry.entryDate === input.entryDate);
+  }, scope);
+  const synced = isAccountMode() ? await syncPendingEntries() : false;
+  const saved = (await getLocalEntries(scope)).find((entry) => entry.entryDate === input.entryDate);
   return { success: true, who5RawScore: saved?.who5RawScore ?? null, who5PercentScore: saved?.who5PercentScore ?? null, synced };
 };
