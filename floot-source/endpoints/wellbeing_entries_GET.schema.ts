@@ -1,6 +1,7 @@
 import superjson from "superjson";
 import { getLocalEntries, hasClearPending, mergeServerEntries } from "../../src/offlineStore";
 import { syncPendingEntries } from "../../src/offlineSync";
+import { getActiveStorageScope, isAccountMode } from "../../src/apiBridge";
 
 export type Entry = {
   id: string;
@@ -22,7 +23,7 @@ export const getWellbeingEntries = async (_init?: RequestInit): Promise<OutputTy
   if (navigator.onLine) {
     const synced = await syncPendingEntries();
     if (!synced) return { entries: local, preferences: { reminderEnabled: true, reminderTime: "19:30", timezone: "America/Sao_Paulo" } };
-    if (await hasClearPending()) return { entries: await getLocalEntries(), preferences: { reminderEnabled: true, reminderTime: "19:30", timezone: "America/Sao_Paulo" } };
+    if (await hasClearPending(scope)) return { entries: await getLocalEntries(scope), preferences: { reminderEnabled: true, reminderTime: "19:30", timezone: "America/Sao_Paulo" } };
     try {
       const response = await fetch("/_api/wellbeing_entries", { method: "GET", signal: AbortSignal.timeout(8000) });
       const body = superjson.parse<OutputType | { error: string }>(await response.text());
@@ -33,7 +34,7 @@ export const getWellbeingEntries = async (_init?: RequestInit): Promise<OutputTy
     } catch {}
   }
   return {
-    entries: await getLocalEntries(),
+    entries: await getLocalEntries(scope),
     preferences: { reminderEnabled: true, reminderTime: "19:30", timezone: "America/Sao_Paulo" },
   };
 };
