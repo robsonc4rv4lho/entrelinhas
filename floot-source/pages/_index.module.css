@@ -248,3 +248,26 @@
 .sceneContent .saveScene{margin-top:.1rem;background:#0b0a12d9}
 @media(max-width:900px){.muralGrid{grid-template-columns:repeat(2,minmax(0,1fr))}.sceneCard{min-height:360px}}
 @media(max-width:680px){.pillarIntro{gap:.65rem;padding:.8rem;flex-direction:column}.muralGrid{grid-template-columns:1fr;gap:12px}.sceneCard{min-height:430px;aspect-ratio:4/5;padding:1rem}.sceneContent{gap:.7rem}.sceneContent h3{font-size:1.8rem}.sceneContent>p{font-size:.9rem!important}.sceneReflection{font-size:.78rem}}
+
+
+/* Pausa de Descompressão: panda e flor acompanham a respiração sem dependências externas. */
+.breathPreview{height:58px;gap:10px;margin:-.15rem 0 1.1rem}
+.breathPreview span{width:auto;height:auto;border:0;background:none;animation:none;font-size:1.8rem;line-height:1}
+.breathPreview span:first-child{font-size:2rem}
+.breathPreview span:last-child{font-size:1.45rem}
+.pandaScene{width:min(100%,300px);min-height:205px;display:grid;place-items:center;margin:.2rem auto .7rem;border:1px solid color-mix(in srgb,var(--text) 12%,transparent);border-radius:22px;background:radial-gradient(ellipse at 50% 72%,#eaa2bd20,transparent 66%),linear-gradient(145deg,#ffffff0c,#ffffff02);overflow:hidden}
+.pandaArt{display:block;width:min(100%,260px);height:auto;overflow:visible}
+.pandaBody,.pandaFlower{transform-box:fill-box;transform-origin:center bottom;transition:transform 950ms cubic-bezier(.2,.7,.2,1)}
+.pandaScene[data-phase="inhale"] .pandaBody{transform:translateY(-7px) scale(1.045)}
+.pandaScene[data-phase="hold"] .pandaBody{transform:translateY(-7px) scale(1.045)}
+.pandaScene[data-phase="exhale"] .pandaBody{transform:translateY(3px) scale(.97)}
+.pandaScene[data-phase="rest"] .pandaBody{transform:translateY(0) scale(1)}
+.pandaFlower{transform-origin:78% 55%}
+.pandaScene[data-phase="inhale"] .pandaFlower{transform:translateY(-5px) rotate(-8deg)}
+.pandaScene[data-phase="hold"] .pandaFlower{transform:translateY(-5px) rotate(-8deg)}
+.pandaScene[data-phase="exhale"] .pandaFlower{transform:translateY(4px) rotate(8deg)}
+.pandaScene[data-phase="rest"] .pandaFlower{transform:none}
+.breathInstruction{font-size:.95rem;color:var(--text);font-weight:650;text-align:center}
+.breathTimer{font-family:'DM Mono',monospace;font-size:1.45rem;font-variant-numeric:tabular-nums;margin-top:.25rem}
+.breathingStage>p{max-width:32ch;line-height:1.6}
+@media(prefers-reduced-motion:reduce){.pandaBody,.pandaFlower{transition:none!important}}
