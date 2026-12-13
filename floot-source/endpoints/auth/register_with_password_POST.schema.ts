@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { User } from "../../helpers/User";
 import superjson from "superjson";
-import { storeEntrelinhasAuth } from "../../../src/apiBridge";
+import { setAccountAccess, storeEntrelinhasAuth } from "../../../src/apiBridge";
 
 export const schema = z.object({
   email: z.string().email("Email is required"),
