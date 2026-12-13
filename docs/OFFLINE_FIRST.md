@@ -1,35 +1,47 @@
-# Entrelinhas offline-first
+# Entrelinhas: acesso por conta e modo local
 
-## Como funciona
+## Duas modalidades independentes
 
-- O check-in e o histórico são gravados primeiro no IndexedDB do aplicativo.
-- O app Android abre a interface a partir dos arquivos empacotados no APK; não precisa baixar a interface pela internet.
-- Cada instalação cria sua própria identidade anônima no primeiro acesso à internet.
-- Os registros pendentes são enviados ao Supabase quando a conexão está disponível.
-- Os registros locais permanecem no aparelho depois da sincronização.
-- Uma exclusão feita offline fica em fila e é aplicada à nuvem quando a conexão retorna.
+### Sem cadastro — somente neste aparelho
 
-## Configuração única no Supabase
+- Não cria uma identidade anônima no Supabase.
+- Não envia respostas, reflexões ou histórico à nuvem.
+- Salva e consulta os registros no IndexedDB do navegador ou no armazenamento local do APK.
+- Continua funcionando sem internet depois que a interface estiver disponível no aparelho.
+- Os registros não são transferidos automaticamente ao entrar em uma conta.
 
-No projeto `entrelinhas-prod`, habilite **Allow anonymous sign-ins** em Authentication → Sign In / Providers (provedor Anonymous). O arquivo `supabase/config.toml` também ativa esse recurso para ambientes locais.
+### Com conta — sincronização
 
-A função Edge `entrelinhas-api` precisa ser implantada depois da integração. O deploy existente é acionado quando as alterações chegam à branch `main`.
+- Cadastro, login e recuperação de senha usam a autenticação do Supabase.
+- Os registros são gravados primeiro no armazenamento local da conta.
+- Quando há internet, os registros pendentes são enviados à API e vinculados ao ID da conta autenticada.
+- Cada conta tem um espaço local separado no mesmo aparelho.
+- A sincronização é retomada ao recuperar a conexão e ao abrir/consultar o histórico.
+- Sair da conta não apaga os registros locais daquela conta.
+
+## Proteção dos registros existentes
+
+A versão anterior armazenava todos os registros pelo dia, sem separar claramente o modo local e as contas. Na atualização do IndexedDB, os registros legados são copiados para o escopo **Somente neste aparelho**. Eles não são enviados automaticamente a uma conta, nem sobrescritos por registros de outra conta.
+
+A cópia antiga do armazenamento é mantida durante a migração como precaução. A limpeza do histórico é específica ao escopo ativo: modo local ou conta autenticada.
 
 ## Limites importantes
 
-- Não há e-mail, senha ou cadastro.
-- Cada aparelho recebe uma identidade própria; os registros de aparelhos diferentes não se misturam.
-- Uma identidade anônima não pode ser recuperada em outro aparelho. Desinstalar o app, limpar os dados do Android ou perder o aparelho antes da sincronização pode causar perda dos registros locais e impedir acesso à identidade na nuvem.
-- O armazenamento local é persistente, mas não substitui um backup.
-- A sincronização precisa de internet pelo menos uma vez para criar a identidade anônima e enviar os registros.
-- A versão web hospedada no GitHub Pages ainda depende de carregar a página pela internet; o funcionamento totalmente offline descrito aqui é garantido para o APK com os arquivos incluídos no pacote.
+- O modo sem cadastro não oferece recuperação em outro aparelho.
+- Registros feitos sem cadastro não são mesclados automaticamente com uma conta.
+- A versão web hospedada no GitHub Pages precisa carregar a interface pela internet ao menos uma vez; o APK inclui os arquivos da interface e pode abrir sem conexão.
+- O armazenamento local não substitui um backup.
+- Se a pessoa limpar os dados do navegador/aparelho ou desinstalar o APK, registros que não foram exportados poderão ser perdidos.
 
-## Teste recomendado
+## Testes de aceitação
 
-1. Instale o APK em um aparelho de teste.
-2. Abra o app com internet e aguarde a preparação inicial da identidade anônima.
-3. Ative o modo avião e registre um dia.
-4. Feche e abra o app ainda sem internet; confirme que o registro continua no histórico.
-5. Desative o modo avião e aguarde a sincronização.
-6. Confirme que o status muda para **Sincronizado** e que o registro continua no histórico.
-7. Instale o APK em outro aparelho: ele deve começar com um histórico independente.
+1. Abrir o app sem cadastro e registrar um dia.
+2. Confirmar que o status informa **Somente neste aparelho**.
+3. Ativar a internet e confirmar que nenhum login anônimo é criado e nenhum registro é enviado.
+4. Fechar e reabrir o app sem internet; confirmar que o registro local permanece.
+5. Entrar em uma conta e confirmar que o histórico da conta aparece separado do histórico local.
+6. Registrar um dia na conta, ficar offline, fechar e reabrir; confirmar que o registro permanece pendente.
+7. Recuperar a internet e confirmar a sincronização com a conta correta.
+8. Sair e entrar em outra conta; confirmar que nenhum registro da primeira conta aparece ou é enviado à segunda.
+9. Apagar registros no modo local e confirmar que isso não agenda exclusão na nuvem.
+10. Apagar registros na conta sem internet e confirmar que a exclusão pendente é aplicada somente à mesma conta quando a conexão voltar.
