@@ -1,12 +1,13 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
 import styles from "./WelcomePage.module.css";
+import { staticAsset } from "../helpers/staticAssets";
 
 export default function WelcomePage({ onContinueOffline }: { onContinueOffline: () => void }) {
   const navigate = useNavigate();
   return <main className={styles.shell}>
     <section className={styles.card} aria-labelledby="welcome-title">
-      <img className={styles.logo} src="/assets/entrelinhas-icon.jpg" alt="Símbolo do Entrelinhas" />
+      <img className={styles.logo} src={staticAsset("entrelinhas-icon.jpg")} alt="Símbolo do Entrelinhas" />
       <span className={styles.kicker}>UM LUGAR PARA SE ESCUTAR</span>
       <h1 id="welcome-title">Que bom ter você aqui.</h1>
       <p className={styles.intro}>Você já possui cadastro?</p>
