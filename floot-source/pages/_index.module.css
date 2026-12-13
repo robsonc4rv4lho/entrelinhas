@@ -252,9 +252,11 @@
 
 /* Pausa de Descompressão: círculo respiratório com cor por período do dia. */
 .breathPreview{height:58px;gap:10px;margin:-.15rem 0 1.1rem}
-.breathPreview span{width:auto;height:auto;border:0;background:none;animation:none;font-size:1.8rem;line-height:1}
-.breathPreview span:first-child{font-size:2rem}
-.breathPreview span:last-child{font-size:1.45rem}
+.breathPreviewCircle{display:block;width:42px!important;height:42px!important;border:0!important;border-radius:50%;background:linear-gradient(145deg,var(--preview-bright),var(--preview-deep))!important;box-shadow:0 0 22px color-mix(in srgb,var(--preview-bright) 55%,transparent)}
+.breathPreview[data-period="morning"]{--preview-bright:#ffb52e;--preview-deep:#f05a28}
+.breathPreview[data-period="afternoon"]{--preview-bright:#28d7cf;--preview-deep:#1768d8}
+.breathPreview[data-period="sunset"]{--preview-bright:#ff5b91;--preview-deep:#8b36d9}
+.breathPreview[data-period="night"]{--preview-bright:#a78bfa;--preview-deep:#3156d8}
 .breathCircleWrap{width:min(100%,300px);height:220px;display:grid;place-items:center;margin:.2rem auto .7rem;overflow:hidden}
 .breathCircle{width:148px;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff9,transparent 38%),linear-gradient(145deg,var(--breath-bright),var(--breath-deep));box-shadow:0 0 28px color-mix(in srgb,var(--breath-bright) 48%,transparent),inset 0 0 24px #ffffff35;transform:scale(.86);transition:transform 4s cubic-bezier(.4,0,.2,1),box-shadow 1s ease}
 .breathCircle[data-phase="inhale"]{transform:scale(1.22);box-shadow:0 0 52px color-mix(in srgb,var(--breath-bright) 72%,transparent),inset 0 0 28px #ffffff45}
