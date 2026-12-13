@@ -96,10 +96,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
 
   const logout = useCallback(async () => {
     const current = queryClient.getQueryData<User>(AUTH_QUERY_KEY);
-    if (current?.id && !current.isAnonymous) await postLogout();
-    clearEntrelinhasAuth();
-    queryClient.setQueryData(AUTH_QUERY_KEY, LOCAL_USER);
-    queryClient.resetQueries({ queryKey: AUTH_QUERY_KEY, exact: true });
+    try {
+      if (current?.id && !current.isAnonymous) await postLogout();
+    } finally {
+      clearEntrelinhasAuth();
+      clearAccessChoice();
+      queryClient.setQueryData(AUTH_QUERY_KEY, LOCAL_USER);
+      queryClient.resetQueries({ queryKey: AUTH_QUERY_KEY, exact: true });
+    }
   }, [queryClient]);
 
   // This should only be used for login. For user profile changes, create separate endpoints and react query hooks
