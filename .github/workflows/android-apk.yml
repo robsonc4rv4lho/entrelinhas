@@ -84,6 +84,10 @@ jobs:
           XML
       - name: Sync local bundle into Android
         run: npx cap sync android
+      - name: Isolate preview installation
+        if: github.ref != 'refs/heads/main'
+        run: sed -i '/applicationId "/a\        applicationIdSuffix ".preview"' android/app/build.gradle
+
       - name: Compile debug APK
         working-directory: android
         run: |
@@ -109,7 +113,7 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: entrelinhas-icon-preview
+          name: entrelinhas-principios-preview
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
