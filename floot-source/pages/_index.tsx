@@ -217,7 +217,7 @@ function EntrelinhasApp() {
   const closeModal = () => { setModal(null); setBreathRunning(false); };
   const clearEntries = async () => {
     if (!confirm(accountMode ? "Apagar permanentemente todos os seus registros desta conta e deste aparelho? Esta ação não pode ser desfeita." : "Apagar permanentemente todos os registros salvos neste aparelho? Esta ação não pode ser desfeita.")) return;
-    try { await postWellbeingClear(); setEntries([]); setAnswers(Array(10).fill(0)); setUnsure(Array(10).fill(false)); setNote(""); setSaved(false); localStorage.removeItem(draftKey); setNotice(accountMode ? "A exclusão foi registrada. Se estiver sem conexão, será concluída na próxima sincronização." : "Os registros locais deste aparelho foram apagados."); }
+    try { await postWellbeingClear(); setEntries([]); setAnswers(Array(10).fill(0)); setUnsure(Array(10).fill(false)); setNote(""); setSaved(false); localStorage.removeItem(draftKey); setNotice(accountMode ? "A solicitação de exclusão foi registrada e será sincronizada com o servidor quando houver conexão." : "Os registros locais deste aparelho foram apagados."); }
     catch (err) { setError(err instanceof Error ? err.message : "Não foi possível apagar os registros."); }
   };
 
