@@ -295,3 +295,5 @@
 .slideToggle { position:absolute; z-index:4; top:1rem; right:1rem; display:inline-flex; align-items:center; justify-content:center; gap:.4rem; min-width:44px; min-height:44px; padding:.55rem .8rem; border:1px solid #ffffff70; border-radius:999px; color:#f8f2e9; background:#071426dc; box-shadow:0 4px 18px #02091455; font:inherit; font-size:.72rem; cursor:pointer; backdrop-filter:blur(10px); }
 .slideToggle:hover { background:#18384a; border-color:#a8dfdf; }
 .slideToggle:focus-visible { outline:3px solid #f2c58b; outline-offset:3px; }
+
+.privacy{max-width:52ch}

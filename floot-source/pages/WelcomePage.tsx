@@ -7,13 +7,13 @@ export default function WelcomePage({ onContinueOffline }: { onContinueOffline: 
   const navigate = useNavigate();
   return <main className={styles.shell}>
     <section className={styles.card} aria-labelledby="welcome-title">
-      <img className={styles.logo} src={staticAsset("entrelinhas-icon.jpg")} alt="Símbolo do Entrelinhas" />
+      <img className={styles.logo} src={staticAsset("entrelinhas-icon.svg")} alt="Símbolo do Entrelinhas" />
       <span className={styles.kicker}>UM LUGAR PARA SE ESCUTAR</span>
-      <h1 id="welcome-title">Que bom ter você aqui.</h1>
+      <h1 id="welcome-title">Este espaço está disponível para você.</h1>
       <p className={styles.intro}>Você já possui cadastro?</p>
       <button className={styles.primary} onClick={() => navigate("/login")}>Sim, quero entrar na minha conta</button>
       <button className={styles.secondary} onClick={onContinueOffline}>Não, quero começar sem cadastro</button>
-      <p className={styles.note}>Sem cadastro, seus registros ficam somente neste aparelho. Para sincronizar entre dispositivos, entre ou crie uma conta. Registros locais não são transferidos automaticamente para uma conta.</p>
+      <p className={styles.note}>Sem cadastro, rascunhos e registros ficam somente neste aparelho e não são enviados à nuvem. Se os dados do navegador forem apagados ou o aplicativo for desinstalado, eles podem ser perdidos. Com conta, os registros guardados são sincronizados com o Supabase quando há conexão.</p>
     </section>
     <footer>ENTRELINHAS · AUTOCONHECIMENTO SEM RÓTULOS</footer>
   </main>;
