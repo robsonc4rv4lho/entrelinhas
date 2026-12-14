@@ -113,12 +113,15 @@ function EntrelinhasApp() {
   }, []);
 
   useEffect(() => {
+    let active = true;
     setLoading(true);
     setEntries([]);
     setAnswers(Array(10).fill(0));
     setUnsure(Array(10).fill(false));
     setNote("");
     setSaved(false);
+    setError("");
+    setNotice("");
     try {
       const raw = localStorage.getItem(draftKey);
       if (raw) {
@@ -132,13 +135,15 @@ function EntrelinhasApp() {
     } catch {}
     setDraftReadyKey(draftIdentity);
     getWellbeingEntries().then((result) => {
+      if (!active) return;
       setEntries(result.entries);
       const entry = result.entries.find((item) => item.entryDate === today);
       if (entry?.resultadoWho5?.versaoQuestionario === "v3") { setAnswers(entry.dailyAnswers); setUnsure(entry.dailyAnswers.map((v) => v === 0)); setNote(entry.reflectionNote); setSaved(true); }
       else if (entry) setNotice("O registro de hoje pertence a uma versão anterior das perguntas e foi preservado.");
-    }).catch((err) => setError(err instanceof Error ? err.message : "Não foi possível carregar seus registros."))
-      .finally(() => setLoading(false));
-    getBreathingFeature().catch(() => ({ enabled: true })).then((result) => { if (result.enabled) setNotice(""); });
+    }).catch((err) => { if (active) setError(err instanceof Error ? err.message : "Não foi possível carregar seus registros."); })
+      .finally(() => { if (active) setLoading(false); });
+    getBreathingFeature().catch(() => ({ enabled: true })).then((result) => { if (active && result.enabled) setNotice(""); });
+    return () => { active = false; };
   }, [today, draftKey, draftIdentity]);
 
   useEffect(() => {
