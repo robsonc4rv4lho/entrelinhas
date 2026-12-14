@@ -1,7 +1,7 @@
 # Android launcher icon
 
-The launcher icon source is `assets/entrelinhas-icon.jpg`, supplied by the project owner.
+The test identity is authored in `assets/entrelinhas-icon.svg` and reused as the web favicon.
 
-The Android workflow removes Capacitor's default PNG launcher resources before copying the selected JPG into each density folder. This avoids duplicate Android resource names (`ic_launcher` and `ic_launcher_round`).
+The Android build converts the SVG into density-specific launcher resources. Android's system splash screen also uses the launcher icon, so this test covers both without adding a splash-screen dependency.
 
-The workflow also removes the generated adaptive-icon XML so Android uses the selected image consistently.
+Preview builds from non-main branches are uploaded as Actions artifacts and never overwrite the official GitHub Release.

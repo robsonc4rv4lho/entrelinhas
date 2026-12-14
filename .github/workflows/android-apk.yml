@@ -18,49 +18,39 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-
       - name: Set up Node
         uses: actions/setup-node@v4
         with:
           node-version: 22
-
       - name: Set up Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: "21"
-
       - name: Install Android SDK packages
         run: |
           SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | head -n 1)"
           test -n "$SDKMANAGER"
           yes | "$SDKMANAGER" --licenses
           "$SDKMANAGER" "platform-tools" "platforms;android-35" "build-tools;35.0.0"
-
       - name: Install image tooling
         run: |
           sudo apt-get update
           sudo apt-get install -y imagemagick
-
       - name: Install frontend dependencies
         run: npm install
-
       - name: Ensure original visual assets are available
         run: node scripts/download-assets.mjs
-
       - name: Build local web app
         run: npm run build
-
       - name: Generate native Android project
         run: npx cap add android
-
       - name: Generate proper Android launcher icons
         shell: bash
         run: |
           set -euo pipefail
-          source_image="assets/entrelinhas-icon.jpg"
+          source_image="assets/entrelinhas-icon.svg"
           test -s "$source_image"
-
           declare -A sizes=(
             [mdpi]=48
             [hdpi]=72
@@ -68,23 +58,15 @@ jobs:
             [xxhdpi]=144
             [xxxhdpi]=192
           )
-
           for density in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
             size="${sizes[$density]}"
             dir="android/app/src/main/res/mipmap-$density"
             mkdir -p "$dir"
-
-            # Legacy launcher: square canvas, original proportions preserved.
-            convert "$source_image" -auto-orient -thumbnail "$((size * 68 / 100))x$((size * 68 / 100))" \
-              -background '#0f0e17' -gravity center -extent "${size}x${size}" "$dir/ic_launcher.png"
+            convert -background '#0f0e17' "$source_image" -resize "$((size * 68 / 100))x$((size * 68 / 100))" -gravity center -extent "${size}x${size}" "$dir/ic_launcher.png"
             cp "$dir/ic_launcher.png" "$dir/ic_launcher_round.png"
-
-            # Adaptive foreground: keep artwork inside Android's central safe zone.
             adaptive_size="$((size * 108 / 48))"
-            convert "$source_image" -auto-orient -thumbnail "$((adaptive_size * 62 / 100))x$((adaptive_size * 62 / 100))" \
-              -background none -gravity center -extent "${adaptive_size}x${adaptive_size}" "$dir/ic_launcher_foreground.png"
+            convert -background none "$source_image" -resize "$((adaptive_size * 62 / 100))x$((adaptive_size * 62 / 100))" -gravity center -extent "${adaptive_size}x${adaptive_size}" "$dir/ic_launcher_foreground.png"
           done
-
           mkdir -p android/app/src/main/res/mipmap-anydpi-v26 android/app/src/main/res/values
           cat > android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml <<'XML'
           <?xml version="1.0" encoding="utf-8"?>
@@ -94,27 +76,23 @@ jobs:
           </adaptive-icon>
           XML
           cp android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
-
           cat > android/app/src/main/res/values/ic_launcher_background.xml <<'XML'
           <?xml version="1.0" encoding="utf-8"?>
           <resources>
               <color name="ic_launcher_background">#0f0e17</color>
           </resources>
           XML
-
       - name: Sync local bundle into Android
         run: npx cap sync android
-
       - name: Compile debug APK
         working-directory: android
         run: |
           chmod +x gradlew
           ./gradlew assembleDebug
-
       - name: Prepare public APK filename
         run: cp android/app/build/outputs/apk/debug/app-debug.apk android/app/build/outputs/apk/debug/entrelinhas.apk
-
-      - name: Publish APK on GitHub Releases
+      - name: Publish official APK release
+        if: github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v1.0.0
@@ -128,11 +106,10 @@ jobs:
           make_latest: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: entrelinhas-independent-debug-apk
+          name: entrelinhas-icon-preview
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
