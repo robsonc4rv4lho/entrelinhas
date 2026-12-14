@@ -147,7 +147,7 @@ function EntrelinhasApp() {
   }, [today, draftKey, draftIdentity]);
 
   useEffect(() => {
-    const syncWhenOnline = () => { void getWellbeingEntries().then((result) => setEntries(result.entries)); };
+    const syncWhenOnline = () => { const scope = getActiveStorageScope(); void getWellbeingEntries().then((result) => { if (scope === getActiveStorageScope()) setEntries(result.entries); }); };
     window.addEventListener("online", syncWhenOnline);
     return () => window.removeEventListener("online", syncWhenOnline);
   }, []);
@@ -203,10 +203,13 @@ function EntrelinhasApp() {
 
   const save = async () => {
     if (!hasContent || todayEntryLegacy) return;
+    const scope = getActiveStorageScope();
     setSaving(true); setError(""); setNotice("");
     try {
       const savedResult = await postWellbeingEntry({ entryDate: today, dailyAnswers: answers.map((v, i) => unsure[i] ? 0 : v), reflectionNote: note.trim(), who5Answers: null, questionSnapshot: questions.map(({ title, scale }) => ({ title, scale })) });
-      const result = await getWellbeingEntries(); setEntries(result.entries); setSaved(true); setNotice(savedResult.synced ? "Seu registro foi guardado e sincronizado." : accountMode ? "Seu registro está salvo neste aparelho e aguarda conexão para sincronizar com sua conta." : "Seu registro foi salvo somente neste aparelho. Sem cadastro, ele não é enviado à nuvem.");
+      const result = await getWellbeingEntries();
+      if (scope !== getActiveStorageScope()) return;
+      setEntries(result.entries); setSaved(true); setNotice(savedResult.synced ? "Seu registro foi guardado e sincronizado." : accountMode ? "Seu registro está salvo neste aparelho e aguarda conexão para sincronizar com sua conta." : "Seu registro foi salvo somente neste aparelho. Sem cadastro, ele não é enviado à nuvem.");
     } catch (err) { setError(err instanceof Error ? err.message : "Não foi possível salvar o registro."); }
     finally { setSaving(false); }
   };
@@ -216,8 +219,9 @@ function EntrelinhasApp() {
   };
   const closeModal = () => { setModal(null); setBreathRunning(false); };
   const clearEntries = async () => {
+    const scope = getActiveStorageScope();
     if (!confirm(accountMode ? "Apagar permanentemente todos os seus registros desta conta e deste aparelho? Esta ação não pode ser desfeita." : "Apagar permanentemente todos os registros salvos neste aparelho? Esta ação não pode ser desfeita.")) return;
-    try { await postWellbeingClear(); setEntries([]); setAnswers(Array(10).fill(0)); setUnsure(Array(10).fill(false)); setNote(""); setSaved(false); localStorage.removeItem(draftKey); setNotice(accountMode ? "A solicitação de exclusão foi registrada e será sincronizada com o servidor quando houver conexão." : "Os registros locais deste aparelho foram apagados."); }
+    try { await postWellbeingClear(); if (scope !== getActiveStorageScope()) return; setEntries([]); setAnswers(Array(10).fill(0)); setUnsure(Array(10).fill(false)); setNote(""); setSaved(false); localStorage.removeItem(draftKey); setNotice(accountMode ? "A solicitação de exclusão foi registrada e será sincronizada com o servidor quando houver conexão." : "Os registros locais deste aparelho foram apagados."); }
     catch (err) { setError(err instanceof Error ? err.message : "Não foi possível apagar os registros."); }
   };
 
