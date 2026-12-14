@@ -2,7 +2,7 @@ name: Build independent Android APK
 
 on:
   push:
-    branches: [main]
+    branches: [main, 'test/identity-dentro-de-mim']
   workflow_dispatch:
 
 permissions:
