@@ -66,6 +66,7 @@ function EntrelinhasApp() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
+  const [draftReadyKey, setDraftReadyKey] = useState<string | null>(null);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [modal, setModal] = useState<ModalKind>(null);
@@ -80,6 +81,7 @@ function EntrelinhasApp() {
   const answeredCount = answers.filter((v, i) => v > 0 || unsure[i]).length;
   const hasContent = answeredCount > 0 || note.trim().length > 0;
   const draftKey = `entrelinhas-ui-v2:${getActiveStorageScope()}`;
+  const draftIdentity = `${draftKey}:${today}`;
   const todayEntry = entries.find((entry) => entry.entryDate === today);
   const pendingSyncCount = entries.filter((entry) => entry.syncStatus === "pending").length;
   const todayEntryLegacy = Boolean(todayEntry && todayEntry.resultadoWho5?.versaoQuestionario !== "v3");
@@ -128,6 +130,7 @@ function EntrelinhasApp() {
         }
       }
     } catch {}
+    setDraftReadyKey(draftIdentity);
     getWellbeingEntries().then((result) => {
       setEntries(result.entries);
       const entry = result.entries.find((item) => item.entryDate === today);
@@ -136,7 +139,7 @@ function EntrelinhasApp() {
     }).catch((err) => setError(err instanceof Error ? err.message : "Não foi possível carregar seus registros."))
       .finally(() => setLoading(false));
     getBreathingFeature().catch(() => ({ enabled: true })).then((result) => { if (result.enabled) setNotice(""); });
-  }, [today, draftKey]);
+  }, [today, draftKey, draftIdentity]);
 
   useEffect(() => {
     const syncWhenOnline = () => { void getWellbeingEntries().then((result) => setEntries(result.entries)); };
@@ -145,8 +148,9 @@ function EntrelinhasApp() {
   }, []);
 
   useEffect(() => {
+    if (draftReadyKey !== draftIdentity) return;
     try { localStorage.setItem(draftKey, JSON.stringify({ date: today, answers, unsure, note })); } catch {}
-  }, [draftKey, today, answers, unsure, note]);
+  }, [draftKey, draftIdentity, draftReadyKey, today, answers, unsure, note]);
 
   useEffect(() => {
     if (!breathRunning) return;
@@ -224,7 +228,7 @@ function EntrelinhasApp() {
     </section>
     {error && <div className={styles.alert} role="alert">{error}</div>}{notice && <div className={styles.notice} role="status"><Check size={15}/>{notice}</div>}
     <section className={styles.section}>
-      <div className={styles.sectionHeading}><div><span className={styles.eyebrow}>01 — CHECK-IN DIÁRIO</span><h2>Dez perguntas.<br/><em>Sem precisar acertar.</em></h2><span className={styles.sectionProgress}>{answeredCount}/10 respondidas · pelo menos 5 para guardar</span></div><p>São dez perguntas curtas sobre seu dia. As respostas em branco continuam ausentes; você pode deixar uma anotação opcional.</p></div>
+      <div className={styles.sectionHeading}><div><span className={styles.eyebrow}>01 — CHECK-IN DIÁRIO</span><h2>Dez perguntas.<br/><em>Sem precisar acertar.</em></h2><span className={styles.sectionProgress}>{answeredCount}/10 respondidas</span></div><p>São dez perguntas curtas sobre seu dia. As respostas em branco continuam ausentes; você pode deixar uma anotação opcional.</p></div>
       <div className={styles.questionGrid}>{questions.map((q, i) => <QuestionCard key={q.title} index={i} answered={answers[i] > 0 || unsure[i]} onOpen={() => { setActiveQuestion(i); setModal("question"); }}/>)}</div>
       <div className={styles.journalCard}><div className={styles.journalHeading}><div className={styles.journalIcon}><Bookmark size={19}/></div><div><span className={styles.eyebrow}>SEU ESPAÇO DE ESCRITA</span><h3>Se quiser, coloque em palavras.</h3><p>Este espaço fica separado dos cards das perguntas. Escreva livremente, no seu tempo; é opcional.</p></div></div><label className={styles.noteLabel} htmlFor="daily-note">Anotação do dia <small>(opcional)</small></label><textarea id="daily-note" value={note} onChange={(e) => setNote(e.target.value)} placeholder="Escreva do seu jeito, no seu tempo…" rows={4}/></div>
       {!saved && <div className={styles.saveRow}><p>{todayEntryLegacy ? "O registro anterior de hoje está protegido e foi preservado." : hasContent ? `${answeredCount} de 10 respostas preenchidas. Você pode guardar agora; o que ficar em branco continuará sem resposta.` : "Você pode guardar quando quiser, depois de responder alguma pergunta ou escrever uma anotação. Não é necessário preencher tudo."}</p><Button onClick={() => void save()} disabled={!hasContent || saving || todayEntryLegacy}>{saving ? "Guardando…" : "Guardar meu dia"} <ArrowRight size={16}/></Button></div>}
