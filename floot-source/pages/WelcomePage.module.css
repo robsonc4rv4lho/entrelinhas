@@ -11,3 +11,7 @@
 .primary:focus-visible,.secondary:focus-visible{outline:3px solid #ffb4dc;outline-offset:3px}
 .note{margin:1.2rem 0 0;color:#aaa2b5;font-size:.75rem;line-height:1.7}
 .shell footer{margin-top:1.3rem;color:#766e83;text-align:center;font-size:.58rem;letter-spacing:.12em}
+.privacyDetails{margin-top:1rem;text-align:left;border-top:1px solid #ffffff20;padding-top:.9rem;color:#c9c1d0;font-size:.75rem;line-height:1.7}
+.privacyDetails summary{cursor:pointer;color:#d7c2ff;font-weight:650}
+.privacyDetails p{margin:.7rem 0 0}
+.privacyDetails:focus-within{outline:2px solid #ffb4dc;outline-offset:4px;border-radius:6px}
