@@ -1,7 +1,7 @@
 # Android launcher icon
 
-The test identity is authored in `assets/entrelinhas-icon.svg` and reused as the web favicon.
+The approved user-provided blue/magenta artwork is stored in `assets/entrelinhas-icon.jpg` and mirrored at `public/assets/entrelinhas-icon.jpg` for the web favicon.
 
-The Android build converts the SVG into density-specific launcher resources. Android's system splash screen also uses the launcher icon, so this test covers both without adding a splash-screen dependency.
+Android launcher resources are generated **after** `npx cap sync android`, because Capacitor sync can overwrite native launcher resources. The build then creates density-specific legacy and adaptive icons from the same artwork. The Android system splash screen uses the launcher icon.
 
 Preview builds from non-main branches are uploaded as Actions artifacts and never overwrite the official GitHub Release.

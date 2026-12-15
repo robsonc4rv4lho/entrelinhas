@@ -1,55 +1,10 @@
-name: Build independent Android APK
-
-on:
-  push:
-    branches: [main, 'test/identity-dentro-de-mim']
-  workflow_dispatch:
-
-permissions:
-  contents: write
-
-jobs:
-  build:
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    env:
-      ANDROID_HOME: /usr/local/lib/android/sdk
-      ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-      - name: Set up Node
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - name: Set up Java
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: "21"
-      - name: Install Android SDK packages
-        run: |
-          SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | head -n 1)"
-          test -n "$SDKMANAGER"
-          yes | "$SDKMANAGER" --licenses
-          "$SDKMANAGER" "platform-tools" "platforms;android-35" "build-tools;35.0.0"
-      - name: Install image tooling
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y imagemagick
-      - name: Install frontend dependencies
-        run: npm install
-      - name: Ensure original visual assets are available
-        run: node scripts/download-assets.mjs
-      - name: Build local web app
-        run: npm run build
-      - name: Generate native Android project
-        run: npx cap add android
+      - name: Sync local bundle into Android
+        run: npx cap sync android
       - name: Generate proper Android launcher icons
         shell: bash
         run: |
           set -euo pipefail
-          source_image="assets/entrelinhas-icon.svg"
+          source_image="assets/entrelinhas-icon.jpg"
           test -s "$source_image"
           declare -A sizes=(
             [mdpi]=48
@@ -62,10 +17,10 @@ jobs:
             size="${sizes[$density]}"
             dir="android/app/src/main/res/mipmap-$density"
             mkdir -p "$dir"
-            convert -background '#0f0e17' "$source_image" -resize "$((size * 68 / 100))x$((size * 68 / 100))" -gravity center -extent "${size}x${size}" "$dir/ic_launcher.png"
+            convert "$source_image" -resize "$((size * 88 / 100))x$((size * 88 / 100))" -gravity center -background '#05040b' -extent "${size}x${size}" "$dir/ic_launcher.png"
             cp "$dir/ic_launcher.png" "$dir/ic_launcher_round.png"
             adaptive_size="$((size * 108 / 48))"
-            convert -background none "$source_image" -resize "$((adaptive_size * 62 / 100))x$((adaptive_size * 62 / 100))" -gravity center -extent "${adaptive_size}x${adaptive_size}" "$dir/ic_launcher_foreground.png"
+            convert "$source_image" -resize "$((adaptive_size * 88 / 100))x$((adaptive_size * 88 / 100))" -gravity center -background '#05040b' -extent "${adaptive_size}x${adaptive_size}" "$dir/ic_launcher_foreground.png"
           done
           mkdir -p android/app/src/main/res/mipmap-anydpi-v26 android/app/src/main/res/values
           cat > android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml <<'XML'
@@ -79,11 +34,9 @@ jobs:
           cat > android/app/src/main/res/values/ic_launcher_background.xml <<'XML'
           <?xml version="1.0" encoding="utf-8"?>
           <resources>
-              <color name="ic_launcher_background">#0f0e17</color>
+              <color name="ic_launcher_background">#05040b</color>
           </resources>
           XML
-      - name: Sync local bundle into Android
-        run: npx cap sync android
       - name: Isolate preview installation
         if: github.ref != 'refs/heads/main'
         run: sed -i '/applicationId "/a\        applicationIdSuffix ".preview"' android/app/build.gradle
