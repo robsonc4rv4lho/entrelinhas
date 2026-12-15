@@ -257,9 +257,11 @@
 .breathPreview[data-period="sunset"]{--preview-bright:#ff5b91;--preview-deep:#8b36d9}
 .breathPreview[data-period="night"]{--preview-bright:#a78bfa;--preview-deep:#3156d8}
 .breathCircleWrap{width:min(100%,300px);height:220px;display:grid;place-items:center;margin:.2rem auto .7rem;overflow:hidden}
-.breathCircle{width:148px;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff9,transparent 38%),linear-gradient(145deg,var(--breath-bright),var(--breath-deep));box-shadow:0 0 28px color-mix(in srgb,var(--breath-bright) 48%,transparent),inset 0 0 24px #ffffff35;transform:scale(.86);transition:transform 4s cubic-bezier(.4,0,.2,1),box-shadow 1s ease}
-.breathCircle[data-phase="inhale"]{transform:scale(1.22);box-shadow:0 0 52px color-mix(in srgb,var(--breath-bright) 72%,transparent),inset 0 0 28px #ffffff45}
-.breathCircle[data-phase="exhale"]{transform:scale(.82);transition-duration:8s,1s}
+.breathCircle{position:relative;isolation:isolate;width:148px;aspect-ratio:1;border:1px solid #ffffff75;border-radius:50%;background:radial-gradient(circle at 32% 25%,#ffffffd9 0 2%,#ffffff65 9%,transparent 34%),radial-gradient(circle at 70% 76%,var(--breath-deep),transparent 56%),linear-gradient(140deg,var(--breath-bright),var(--breath-deep));box-shadow:0 12px 38px color-mix(in srgb,var(--breath-deep) 34%,transparent),inset 0 0 24px #ffffff30;transform:scale(.9);transition:transform 4s cubic-bezier(.4,0,.2,1),box-shadow 1s ease}
+.breathCircle::before,.breathCircle::after{content:"";position:absolute;inset:-12px;border:1px solid color-mix(in srgb,var(--breath-bright) 55%,transparent);border-radius:50%;pointer-events:none}
+.breathCircle::after{inset:13px;border-color:#ffffff45}
+.breathCircle[data-phase="inhale"]{transform:scale(1.13);box-shadow:0 14px 46px color-mix(in srgb,var(--breath-bright) 42%,transparent),inset 0 0 28px #ffffff40}
+.breathCircle[data-phase="exhale"]{transform:scale(.9);transition-duration:8s,1s}
 .morning .breathCircleWrap{--breath-bright:#ffb52e;--breath-deep:#f05a28}
 .afternoon .breathCircleWrap{--breath-bright:#28d7cf;--breath-deep:#1768d8}
 .sunset .breathCircleWrap{--breath-bright:#ff5b91;--breath-deep:#8b36d9}
@@ -268,3 +270,12 @@
 .breathTimer{font-family:'DM Mono',monospace;font-size:1.45rem;font-variant-numeric:tabular-nums;margin-top:.25rem}
 .breathingStage>p{max-width:32ch;line-height:1.6}
 @media(prefers-reduced-motion:reduce){.breathCircle{transition:none!important}}
+
+/* Identidade aplicada no app e controles consistentes da pausa. */
+.brandMark{width:38px;height:38px;flex:0 0 38px;display:block;object-fit:cover;border-radius:10px;box-shadow:0 0 18px #7f5af044}
+.breathingActions{gap:.7rem}
+.app .breathingActions .breathReset{background:#211a2c!important;color:#f2b4d0!important;border:1px solid #e53170!important;box-shadow:none!important}
+.app .breathingActions .breathStart{background:linear-gradient(110deg,#7f5af0,#d83a9b)!important;color:#fff!important;border:1px solid #b85ad7!important;box-shadow:0 6px 20px #9b42c455!important}
+.app .breathingActions .breathReset:hover{background:#302039!important}
+.app .breathingActions .breathStart:hover{filter:brightness(1.1)}
+.app .breathingActions>button:focus-visible{outline:3px solid #ffb4dc;outline-offset:3px}
