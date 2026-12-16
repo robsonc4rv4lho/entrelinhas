@@ -274,7 +274,7 @@ function EntrelinhasApp() {
         {modal === "breathing" && <>
           <span className={styles.eyebrow}>UM INTERVALO PARA VOCÊ</span>
           <h2>Pausa de Descompressão</h2>
-          <p className={styles.modalLead}>O círculo apresenta um ritmo visual de referência. Se não combinar com sua respiração, ignore a animação e respire naturalmente. Você pode parar quando quiser.</p>
+          <p className={styles.modalLead}>A forma acompanha um ritmo visual de referência. Se não combinar com sua respiração, ignore a animação e respire naturalmente. Você pode parar quando quiser.</p>
           <div className={styles.durationChoices}>{[{label:"1 min",seconds:60},{label:"2 min",seconds:120},{label:"5 min",seconds:300}].map((o) => <button key={o.seconds} disabled={breathRunning} className={breathDuration === o.seconds ? styles.durationActive : ""} onClick={() => { setBreathDuration(o.seconds); setBreathElapsed(0); }}>{o.label}</button>)}</div>
           <div className={styles.breathingStage}>
             <div className={styles.breathArt} data-period={dayPeriod} data-phase={breathRunning ? breathPhaseKey : "rest"} aria-hidden="true">
