@@ -17,7 +17,27 @@ jobs:
         with:
           node-version: 22
       - run: npm install
-      - run: npm run build
+      - name: Build for GitHub Pages
+        run: npm run build
+        env:
+          GITHUB_PAGES: "true"
+      - name: Install browser smoke-test tooling
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Start site preview
+        run: npm run preview -- --host 127.0.0.1 --port 4173 > /tmp/entrelinhas-preview.log 2>&1 &
+      - name: Capture and verify rendered screens
+        run: node scripts/visual-smoke.mjs
+        env:
+          VISUAL_BASE_URL: http://127.0.0.1:4173/entrelinhas/
+      - name: Upload visual evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: entrelinhas-visual-evidence
+          path: visual-evidence/
+          if-no-files-found: error
+          retention-days: 14
       - name: Upload site preview
         uses: actions/upload-artifact@v4
         with:
