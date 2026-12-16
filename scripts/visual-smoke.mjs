@@ -9,8 +9,9 @@ const page = await context.newPage();
 
 try {
   await page.goto(base, { waitUntil: "domcontentloaded" });
+  await page.getByRole("heading", { name: /este espaço está disponível para você/i }).waitFor();
   await page.screenshot({ path: "visual-evidence/01-welcome-mobile.png", fullPage: true });
-  await page.getByRole("button", { name: /quero começar sem cadastro/i }).click();
+  await page.locator("button.secondary").click();
   await page.getByRole("heading", { name: /como foi estar/i }).waitFor();
   await page.screenshot({ path: "visual-evidence/02-home-mobile.png", fullPage: true });
 
@@ -34,7 +35,8 @@ try {
   await page.setViewportSize({ width: 1365, height: 900 });
   await page.goto(base, { waitUntil: "domcontentloaded" });
   await page.screenshot({ path: "visual-evidence/08-welcome-desktop.png", fullPage: true });
-  await page.getByRole("button", { name: /quero começar sem cadastro/i }).click();
+  await page.getByRole("heading", { name: /este espaço está disponível para você/i }).waitFor();
+  await page.locator("button.secondary").click();
   await page.getByRole("heading", { name: /como foi estar/i }).waitFor();
   await page.screenshot({ path: "visual-evidence/09-home-desktop.png", fullPage: true });
   console.log("Visual smoke passed. Screenshots saved in visual-evidence/.");
