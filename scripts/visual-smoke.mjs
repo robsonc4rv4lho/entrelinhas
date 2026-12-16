@@ -20,7 +20,7 @@ try {
   await page.screenshot({ path: "visual-evidence/02-home-mobile.png", fullPage: true });
 
   await page.getByRole("button", { name: /começar uma pausa/i }).click();
-  const phase = page.locator('[aria-live="polite"]');
+  const phase = page.locator('strong[aria-live="polite"]');
   await phase.waitFor({ state: "visible" });
   await page.screenshot({ path: "visual-evidence/03-breath-rest-mobile.png", fullPage: true });
   await page.getByRole("button", { name: "Começar", exact: true }).click();
