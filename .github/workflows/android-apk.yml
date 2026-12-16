@@ -146,10 +146,8 @@ jobs:
             adb shell monkey -p com.robsoncarvalho.entrelinhas.preview 1
             sleep 15
             adb shell pidof com.robsoncarvalho.entrelinhas.preview
-            if adb logcat -d -s AndroidRuntime:E | grep -q "FATAL EXCEPTION"; then
-              adb logcat -d -s AndroidRuntime:E
-              exit 1
-            fi
+            adb logcat -d -s AndroidRuntime:E | tee /tmp/entrelinhas-runtime-errors.log
+            ! grep -q "FATAL EXCEPTION" /tmp/entrelinhas-runtime-errors.log
 
       - name: Upload verified beta APK
         uses: actions/upload-artifact@v4
