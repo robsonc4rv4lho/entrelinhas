@@ -120,9 +120,22 @@ jobs:
           target: google_apis
           arch: x86_64
           profile: pixel_2
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -memory 2048 -cores 2
           script: |
             set -euo pipefail
-            adb install -r entrelinhas-beta.apk
+            # Wait until Android's package manager is responsive, not just until boot_completed.
+            for attempt in $(seq 1 24); do
+              if adb shell cmd package list packages >/dev/null 2>&1; then
+                break
+              fi
+              sleep 5
+            done
+            adb shell cmd package list packages >/dev/null
+            # Avoid adb's streamed-install path, which can break on slow software-emulated devices.
+            if ! adb install --no-streaming -r entrelinhas-beta.apk; then
+              adb logcat -d -t 500 || true
+              exit 1
+            fi
             adb logcat -c
             adb shell monkey -p com.robsoncarvalho.entrelinhas.preview 1
             sleep 15
