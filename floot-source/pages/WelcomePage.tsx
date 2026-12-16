@@ -15,9 +15,8 @@ export default function WelcomePage({ onContinueOffline }: { onContinueOffline: 
       <button className={styles.secondary} onClick={onContinueOffline}>Não, quero começar sem cadastro</button>
       <p className={styles.note}>Sem cadastro, rascunhos e registros ficam somente neste aparelho. Com conta, registros guardados são sincronizados com o Supabase quando há conexão. Registros do modo sem cadastro não são transferidos automaticamente para uma conta.</p>
       <details className={styles.privacyDetails}>
-        <summary>Como meus dados são armazenados?</summary>
-        <p>Enquanto você escreve, o rascunho fica no armazenamento local do aparelho. No modo sem cadastro, ele e os registros não são enviados à nuvem. No modo com conta, os registros guardados são enviados ao Supabase quando há conexão.</p>
-        <p>Se os dados do navegador forem apagados ou o aplicativo for desinstalado, os dados locais podem ser perdidos. O texto livre não é enviado pelo aplicativo para interpretação automática por inteligência artificial.</p>
+        <summary>Privacidade e armazenamento</summary>
+        <p>Rascunhos ficam no aparelho. No modo sem cadastro, os registros também ficam apenas nele; com conta, registros guardados sincronizam quando há conexão. Apagar os dados do navegador ou desinstalar o app pode causar perda dos dados locais. Suas anotações não são enviadas para interpretação por inteligência artificial.</p>
       </details>
     </section>
     <footer>ENTRELINHAS · AUTOCONHECIMENTO SEM RÓTULOS</footer>
