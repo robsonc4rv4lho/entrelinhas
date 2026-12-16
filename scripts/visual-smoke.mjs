@@ -25,7 +25,7 @@ try {
   if ((await phase.innerText()).trim() !== "EXPIRE") throw new Error("Pausa não avançou para a fase EXPIRE");
   await page.screenshot({ path: "visual-evidence/05-breath-expire-mobile.png", fullPage: true });
   await page.getByRole("button", { name: "Pausar", exact: true }).click();
-  if ((await phase.innerText()).trim() !== "QUANDO QUISER, COMECE") throw new Error("Estado de pausa não foi refletido na interface");
+  if ((await phase.innerText()).trim() !== "PAUSA") throw new Error("Estado de pausa não foi refletido na interface");
   await page.screenshot({ path: "visual-evidence/06-breath-paused-mobile.png", fullPage: true });
 
   await page.goto(new URL("login", base).toString(), { waitUntil: "domcontentloaded" });
