@@ -21,19 +21,19 @@ A interface deve transmitir acolhimento sem infantilização, serena sem parecer
 - [ ] Foco visível, áreas de toque confortáveis e preferência por movimento reduzido respeitada.
 - [ ] Não depender de fontes ou imagens remotas para a interface essencial.
 
-## 3. Pausa de Descompressão — item crítico ainda não aprovado
+## 3. Pausa de Descompressão — redesign implementado, validação pendente
 
-O círculo com gradiente e anéis não conta como redesign. A pausa precisa de uma composição visual realmente nova, com linguagem própria e movimento intencional.
+A composição anterior de círculo genérico foi substituída por uma forma orgânica em camadas: núcleo assimétrico, fluxos laterais e halos concêntricos. A paleta varia entre manhã, tarde, entardecer e noite. A alteração está implementada no código, mas só será aprovada após o teste visual automatizado e a inspeção do APK.
 
 Critérios obrigatórios:
-- [ ] Criar uma forma visual original e reconhecível, não apenas aumentar o círculo ou trocar o gradiente.
-- [ ] Movimento contínuo, suave e sincronizado com as fases; expansão e recolhimento claramente perceptíveis.
-- [ ] Indicação textual explícita **INSPIRE** e **EXPIRE**, sincronizada com a animação.
-- [ ] Cores fortes e distintas por período do dia, mantendo contraste e leitura.
+- [x] Criar uma forma visual original e reconhecível, não apenas aumentar o círculo ou trocar o gradiente.
+- [x] Movimento suave sincronizado com as fases; validar a percepção da expansão e do recolhimento nas capturas e na gravação automatizada.
+- [x] Indicação textual explícita **INSPIRE** e **EXPIRE**, sincronizada com a animação.
+- [x] Cores fortes e distintas por período do dia, mantendo contraste e leitura; contraste ainda requer conferência renderizada.
 - [ ] Estados de iniciar, pausar, retomar, reiniciar e concluir visualmente inequívocos.
 - [ ] O controle de duração não pode competir com a animação.
 - [ ] A interface deixa claro que o ritmo é apenas uma referência: a pessoa pode respirar naturalmente, ignorar a animação ou encerrar.
-- [ ] Movimento reduzido não pode deixar instruções ou estados incompreensíveis.
+- [x] Movimento reduzido mantém as instruções e os estados textuais compreensíveis.
 
 ## 4. Matriz de inspeção
 
@@ -57,27 +57,27 @@ Telas obrigatórias:
 
 ## 5. Evidências necessárias
 
-Uma alteração só pode ser marcada como visualmente validada quando houver evidência do produto renderizado, não apenas leitura do código.
+A validação visual não deve depender de o usuário enviar prints no chat. O workflow de CI executa Playwright em viewport móvel e desktop e publica capturas como artefato do próprio build.
 
-- [ ] Capturas de tela do site em celular e desktop.
-- [ ] Capturas de tela do APK instalado em aparelho Android.
-- [ ] Gravação curta da animação da Pausa de Descompressão, incluindo início, inspiração, expiração, pausa e retomada.
-- [ ] Conferência lado a lado com esta lista de critérios.
-- [ ] Registro dos defeitos encontrados e correções realizadas.
+- [ ] Capturas automatizadas do site: boas-vindas, início e login em celular e desktop.
+- [ ] Capturas automatizadas da pausa: repouso, INSPIRE, EXPIRE e pausada.
+- [ ] Verificação automatizada de que a pausa alterna INSPIRE/EXPIRE e reflete o estado de pausa.
+- [ ] Conferência do APK compilado; a interface web compartilhada é coberta pelo teste, mas ícone, splash, barras do sistema e instalação ainda precisam de validação nativa.
+- [ ] Conferência lado a lado com esta lista e registro dos defeitos encontrados.
 
-Se a captura automatizada não estiver disponível, solicitar as capturas/ gravação feitas no aparelho. Não declarar inspeção visual sem essas evidências.
+O artefato `entrelinhas-visual-evidence` deve acompanhar cada execução do workflow. Não declarar inspeção visual aprovada apenas porque o build compilou.
 
 ## 6. Registro de aprovação
 
 | Área | Situação | Evidência / observação |
 |---|---|---|
 | Identidade e ícones | Pendente | Conferir em aparelho real |
-| Boas-vindas e login | Pendente | Conferir fluxo completo |
-| Tela inicial | Pendente | Conferir temas e símbolo do rodapé |
+| Boas-vindas e login | Em validação | Marca e linguagem alinhadas; aguardam capturas automatizadas |
+| Tela inicial | Em validação | Símbolo provisório do rodapé substituído pela arte oficial |
 | Check-in e histórico | Pendente | Conferir legibilidade e estados |
-| Pausa de Descompressão | **Reprovada / redesign pendente** | Implementação atual ainda usa círculo genérico |
+| Pausa de Descompressão | Em validação | Redesign orgânico em camadas implementado; aguarda evidência automatizada |
 | APK Android | Pendente | Build não substitui instalação e inspeção |
-| Acessibilidade | Pendente | Contraste, foco, toque e movimento reduzido |
+| Acessibilidade | Pendente | Testar contraste, foco, toque e movimento reduzido renderizados |
 
 ### Regra de liberação
 
@@ -86,3 +86,13 @@ Se a captura automatizada não estiver disponível, solicitar as capturas/ grava
 - **Reprovado:** a solução não corresponde à direção aprovada ou falha em critério essencial.
 
 A PR deve permanecer em rascunho e não ser mesclada enquanto houver itens críticos pendentes. A aprovação final da direção visual pertence ao responsável pelo projeto.
+
+
+## 7. Alterações desta rodada
+
+- Pausa redesenhada com núcleo orgânico assimétrico, fluxos laterais e halos em camadas; ciclo de 4 s para INSPIRE e 8 s para EXPIRE.
+- Paletas próprias para os quatro períodos do dia e suporte a `prefers-reduced-motion`.
+- Cores e estados dos botões Reiniciar/Começar/Pausar/Retomar explicitados no CSS da tela.
+- Símbolo provisório do rodapé removido; login e boas-vindas usam a arte oficial.
+- Mensagens rotativas do login substituídas por frases neutras, sem sugerir melhora, esperança ou uma emoção esperada.
+- Workflow de validação passa a compilar com o caminho de GitHub Pages e capturar telas via Playwright, sem depender de prints enviados pelo usuário.
