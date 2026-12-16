@@ -141,10 +141,7 @@ jobs:
             bash -c 'for attempt in $(seq 1 24); do if adb shell cmd package list packages >/dev/null 2>&1; then break; fi; sleep 5; done'
             adb shell cmd package list packages >/dev/null
             # Avoid adb's streamed-install path, which can break on slow software-emulated devices.
-            if ! adb install --no-streaming -r entrelinhas-beta.apk; then
-              adb logcat -d -t 500 || true
-              exit 1
-            fi
+            adb install --no-streaming -r entrelinhas-beta.apk || { adb logcat -d -t 500 || true; exit 1; }
             adb logcat -c
             adb shell monkey -p com.robsoncarvalho.entrelinhas.preview 1
             sleep 15
