@@ -8,7 +8,7 @@ const context = await browser.newContext({ viewport: { width: 390, height: 844 }
 const page = await context.newPage();
 
 try {
-  await page.goto(base, { waitUntil: "networkidle" });
+  await page.goto(base, { waitUntil: "domcontentloaded" });
   await page.screenshot({ path: "visual-evidence/01-welcome-mobile.png", fullPage: true });
   await page.getByRole("button", { name: /quero começar sem cadastro/i }).click();
   await page.getByRole("heading", { name: /como foi estar/i }).waitFor();
@@ -28,11 +28,11 @@ try {
   if ((await phase.innerText()).trim() !== "QUANDO QUISER, COMECE") throw new Error("Estado de pausa não foi refletido na interface");
   await page.screenshot({ path: "visual-evidence/06-breath-paused-mobile.png", fullPage: true });
 
-  await page.goto(new URL("login", base).toString(), { waitUntil: "networkidle" });
+  await page.goto(new URL("login", base).toString(), { waitUntil: "domcontentloaded" });
   await page.screenshot({ path: "visual-evidence/07-login-mobile.png", fullPage: true });
 
   await page.setViewportSize({ width: 1365, height: 900 });
-  await page.goto(base, { waitUntil: "networkidle" });
+  await page.goto(base, { waitUntil: "domcontentloaded" });
   await page.screenshot({ path: "visual-evidence/08-welcome-desktop.png", fullPage: true });
   await page.getByRole("button", { name: /quero começar sem cadastro/i }).click();
   await page.getByRole("heading", { name: /como foi estar/i }).waitFor();
