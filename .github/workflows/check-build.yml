@@ -27,6 +27,14 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Start site preview
         run: npm run preview -- --host 127.0.0.1 --port 4173 > /tmp/entrelinhas-preview.log 2>&1 &
+      - name: Wait for site preview
+        run: |
+          for attempt in {1..30}; do
+            if curl -fsS http://127.0.0.1:4173/entrelinhas/ > /dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat /tmp/entrelinhas-preview.log
+          exit 1
       - name: Capture and verify rendered screens
         run: node scripts/visual-smoke.mjs
         env:
