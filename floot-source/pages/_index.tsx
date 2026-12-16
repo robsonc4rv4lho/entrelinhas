@@ -264,7 +264,7 @@ function EntrelinhasApp() {
       <div className={styles.sectionHeading}><div><span className={styles.eyebrow}>UM ESPAÇO SEM ROTEIRO</span><h2>Você não precisa <em>corresponder.</em></h2></div><p>O Entrelinhas não define como você deveria se sentir, nem propõe um caminho emocional. O espaço é seu.</p></div>
       <p className={styles.careStatement}>Você pode responder, escrever, fazer uma pausa ou encerrar o aplicativo. Não há sentimento esperado, sequência obrigatória ou interpretação sobre quem você é.</p>
     </section>
-    <footer className={styles.footer}><span className={styles.brandMark}>✳</span><p><strong>ENTRELINHAS — UM LUGAR PARA SE ESCUTAR</strong><br/>Um espaço de autorreflexão e cuidado, sem rótulos. Não substitui acompanhamento profissional.</p><small>{accountMode ? "Registros guardados ficam neste aparelho e são enviados à sua conta no Supabase quando há conexão. Rascunhos permanecem no armazenamento local." : "Sem cadastro, rascunhos e registros ficam somente neste aparelho e não são enviados à nuvem."} Você pode apagar seus registros no histórico. · Apoio: <a href="tel:188">CVV 188</a> · Emergência: <a href="tel:192">SAMU 192</a>.</small><button type="button" className={styles.privacyLink} onClick={() => setModal("privacy")}>Como seus dados são usados</button></footer>
+    <footer className={styles.footer}><img className={styles.footerBrandMark} src={staticAsset("entrelinhas-icon.jpg")} alt="" /><p><strong>ENTRELINHAS — UM LUGAR PARA SE ESCUTAR</strong><br/>Um espaço de autorreflexão e cuidado, sem rótulos. Não substitui acompanhamento profissional.</p><small>{accountMode ? "Registros guardados ficam neste aparelho e são enviados à sua conta no Supabase quando há conexão. Rascunhos permanecem no armazenamento local." : "Sem cadastro, rascunhos e registros ficam somente neste aparelho e não são enviados à nuvem."} Você pode apagar seus registros no histórico. · Apoio: <a href="tel:188">CVV 188</a> · Emergência: <a href="tel:192">SAMU 192</a>.</small><button type="button" className={styles.privacyLink} onClick={() => setModal("privacy")}>Como seus dados são usados</button></footer>
 
     {modal && <div className={styles.modalBackdrop} role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget) closeModal(); }}>
       <section ref={modalRef} className={styles.modal} role="dialog" aria-modal="true" tabIndex={-1} aria-label={modal === "question" ? "Diário de resposta" : modal === "history" ? "Seu histórico" : modal === "breathing" ? "Pausa de Descompressão" : modal === "privacy" ? "Privacidade e dados" : "Precisa de apoio"}>
@@ -277,10 +277,14 @@ function EntrelinhasApp() {
           <p className={styles.modalLead}>O círculo apresenta um ritmo visual de referência. Se não combinar com sua respiração, ignore a animação e respire naturalmente. Você pode parar quando quiser.</p>
           <div className={styles.durationChoices}>{[{label:"1 min",seconds:60},{label:"2 min",seconds:120},{label:"5 min",seconds:300}].map((o) => <button key={o.seconds} disabled={breathRunning} className={breathDuration === o.seconds ? styles.durationActive : ""} onClick={() => { setBreathDuration(o.seconds); setBreathElapsed(0); }}>{o.label}</button>)}</div>
           <div className={styles.breathingStage}>
-            <div className={styles.breathCircleWrap} data-period={dayPeriod}>
-              <div className={styles.breathCircle} data-phase={breathRunning ? breathPhaseKey : "rest"} aria-hidden="true" />
+            <div className={styles.breathArt} data-period={dayPeriod} data-phase={breathRunning ? breathPhaseKey : "rest"} aria-hidden="true">
+              <span className={styles.breathHalo + " " + styles.breathHaloOuter} />
+              <span className={styles.breathHalo + " " + styles.breathHaloInner} />
+              <span className={styles.breathFlow + " " + styles.breathFlowLeft} />
+              <span className={styles.breathFlow + " " + styles.breathFlowRight} />
+              <span className={styles.breathCore}><span>{breathRunning ? breathPhase : "AR"}</span></span>
             </div>
-            <strong className={styles.breathInstruction}>{breathElapsed >= breathDuration ? "Pausa concluída" : breathRunning ? breathPhase : "QUANDO QUISER, COMECE"}</strong>
+            <strong className={styles.breathInstruction} aria-live="polite">{breathElapsed >= breathDuration ? "Pausa concluída" : breathRunning ? breathPhase : "QUANDO QUISER, COMECE"}</strong>
             <strong className={styles.breathTimer}>{String(Math.floor(breathRemaining / 60)).padStart(2,"0")}:{String(breathRemaining % 60).padStart(2,"0")}</strong>
             <p>{breathElapsed >= breathDuration ? "A pausa terminou. Você pode encerrar ou recomeçar, se quiser." : "Não precisa prender o ar. Pare quando quiser."}</p>
           </div>
