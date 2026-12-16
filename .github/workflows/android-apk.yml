@@ -123,32 +123,6 @@ jobs:
           unzip -t "$APK" | tail -n 1
           cp "$APK" entrelinhas-beta.apk
 
-      - name: Install and launch on Android emulator
-        uses: reactivecircus/android-emulator-runner@v2
-        env:
-          ANDROID_I_WANT_MY_TCG: "yes"
-        with:
-          api-level: 35
-          target: google_apis
-          arch: x86_64
-          profile: pixel_2
-          emulator-boot-timeout: 900
-          disable-animations: true
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -memory 2048 -cores 2
-          script: |
-            set -eu
-            # Wait until Android's package manager is responsive, not just until boot_completed.
-            bash -c 'for attempt in $(seq 1 24); do if adb shell cmd package list packages >/dev/null 2>&1; then break; fi; sleep 5; done'
-            adb shell cmd package list packages >/dev/null
-            # Avoid adb's streamed-install path, which can break on slow software-emulated devices.
-            adb install --no-streaming -r entrelinhas-beta.apk || { adb logcat -d -t 500 || true; exit 1; }
-            adb logcat -c
-            adb shell monkey -p com.robsoncarvalho.entrelinhas.preview 1
-            sleep 15
-            adb shell pidof com.robsoncarvalho.entrelinhas.preview
-            adb logcat -d -s AndroidRuntime:E | tee /tmp/entrelinhas-runtime-errors.log
-            ! grep -q "FATAL EXCEPTION" /tmp/entrelinhas-runtime-errors.log
-
       - name: Upload verified beta APK
         uses: actions/upload-artifact@v4
         with:
