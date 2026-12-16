@@ -1,7 +1,7 @@
 .shell {
-  --lavender: #b8adff;
-  --sky: #8ac9e8;
-  --honey: #e9c58b;
+  --lavender: #bfa8ff;
+  --sky: #eaa2bd;
+  --honey: #ffb36b;
   min-height: 100vh;
   position: relative;
   isolation: isolate;
@@ -10,9 +10,9 @@
   color: var(--foreground);
   font-family: var(--font-family-base);
   background:
-    radial-gradient(ellipse at 12% 10%, #7770d929 0, transparent 34rem),
-    radial-gradient(ellipse at 88% 75%, #4c9bbd18 0, transparent 30rem),
-    linear-gradient(145deg, #101625 0%, #13192a 48%, #17172a 100%);
+    radial-gradient(ellipse at 12% 10%, #7f5af01c 0, transparent 34rem),
+    radial-gradient(ellipse at 88% 75%, #e5317010 0, transparent 30rem),
+    linear-gradient(145deg, #0f0e17 0%, #161323 48%, #0f0e17 100%);
 }
 .brand {
   position: relative;
@@ -38,7 +38,7 @@
   border-radius: .75rem;
   box-shadow: 0 0 24px #7f5af044;
 }
-.brand small { display: block; margin-top: .25rem; color: #9ba7bf; font-size: .58rem; letter-spacing: .12em; }
+.brand small { display: block; margin-top: .25rem; color: #aaa4b4; font-size: .58rem; letter-spacing: .12em; }
 .layout {
   display: grid;
   grid-template-columns: minmax(0, 1.2fr) minmax(320px, 430px);
@@ -62,8 +62,8 @@
   text-wrap: balance;
 }
 .storyCopy h1 span, .storyCopy h1 em { display: block; }
-.storyCopy h1 em { color: #b9afff; font-weight: 400; }
-.storyCopy > p { max-width: 52ch; margin: 0; color: #b0bbd0; font-size: clamp(.92rem, 1.35vw, 1.06rem); line-height: 1.85; }
+.storyCopy h1 em { color: #eaa2bd; font-weight: 400; }
+.storyCopy > p { max-width: 52ch; margin: 0; color: #c2bbc9; font-size: clamp(.92rem, 1.35vw, 1.06rem); line-height: 1.85; }
 .artFrame {
   position: relative;
   isolation: isolate;
