@@ -12,9 +12,9 @@ Esta curadoria é uma etapa de controle de qualidade. Build concluído não sign
 
 ## 2. Direção visual e princípios
 
-A interface deve transmitir acolhimento sem infantilização, serena sem parecer apagada, e expressiva sem excesso de efeitos. A identidade não deve sugerir que existe uma emoção correta.
+A interface deve transmitir acolhimento sem infantilização, serena sem parecer apagada, e expressiva sem excesso de efeitos. A identidade não deve sugerir que existe uma emoção correta. A paleta global dos componentes compartilhados deve seguir a base grafite/violeta/rosa/laranja do app, sem uma segunda identidade azul independente nas telas de autenticação.
 
-- [ ] Hierarquia tipográfica consistente entre títulos, instruções, conteúdo e metadados.
+- [x] Tokens globais de cor alinhados à paleta principal; hierarquia tipográfica ainda precisa de conferência renderizada.
 - [ ] Paletas manhã, tarde, entardecer e noite distinguíveis, com contraste legível.
 - [ ] Cores de ação primária e secundária claramente diferenciadas em todos os estados.
 - [ ] Nenhuma cor, ilustração, texto ou gráfico presume melhora, piora ou estado emocional.
@@ -23,7 +23,7 @@ A interface deve transmitir acolhimento sem infantilização, serena sem parecer
 
 ## 3. Pausa de Descompressão — redesign implementado, validação pendente
 
-A composição anterior de círculo genérico foi substituída por uma forma orgânica em camadas: núcleo assimétrico, fluxos laterais e halos concêntricos. A paleta varia entre manhã, tarde, entardecer e noite. A alteração está implementada no código, mas só será aprovada após o teste visual automatizado e a inspeção do APK.
+A composição anterior de círculo genérico foi substituída por uma forma orgânica em camadas: núcleo assimétrico, fluxos laterais e halos concêntricos. A paleta varia entre manhã, tarde, entardecer e noite. O estado pausado agora é identificado como PAUSA, separado do estado inicial. A alteração está implementada no código, mas só será aprovada após o teste visual automatizado e a inspeção do APK.
 
 Critérios obrigatórios:
 - [x] Criar uma forma visual original e reconhecível, não apenas aumentar o círculo ou trocar o gradiente.
@@ -96,3 +96,5 @@ A PR deve permanecer em rascunho e não ser mesclada enquanto houver itens crít
 - Símbolo provisório do rodapé removido; login e boas-vindas usam a arte oficial.
 - Mensagens rotativas do login substituídas por frases neutras, sem sugerir melhora, esperança ou uma emoção esperada.
 - Workflow de validação passa a compilar com o caminho de GitHub Pages e capturar telas via Playwright, sem depender de prints enviados pelo usuário.
+
+- Tokens globais de componentes atualizados para a paleta oficial, evitando que formulários e botões de autenticação herdem o antigo azul independente.
