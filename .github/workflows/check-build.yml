@@ -3,6 +3,8 @@ name: Validate Entrelinhas build
 on:
   pull_request:
     branches: [main]
+  push:
+    branches: [test/identity-dentro-de-mim]
 
 permissions:
   contents: read
