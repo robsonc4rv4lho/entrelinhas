@@ -284,7 +284,7 @@ function EntrelinhasApp() {
               <span className={styles.breathFlow + " " + styles.breathFlowRight} />
               <span className={styles.breathCore}><span>{breathRunning ? breathPhase : "AR"}</span></span>
             </div>
-            <strong className={styles.breathInstruction} aria-live="polite">{breathElapsed >= breathDuration ? "Pausa concluída" : breathRunning ? breathPhase : "QUANDO QUISER, COMECE"}</strong>
+            <strong className={styles.breathInstruction} aria-live="polite">{breathElapsed >= breathDuration ? "Pausa concluída" : breathRunning ? breathPhase : breathElapsed > 0 ? "PAUSA" : "QUANDO QUISER, COMECE"}</strong>
             <strong className={styles.breathTimer}>{String(Math.floor(breathRemaining / 60)).padStart(2,"0")}:{String(breathRemaining % 60).padStart(2,"0")}</strong>
             <p>{breathElapsed >= breathDuration ? "A pausa terminou. Você pode encerrar ou recomeçar, se quiser." : "Não precisa prender o ar. Pare quando quiser."}</p>
           </div>
