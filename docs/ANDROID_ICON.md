@@ -1,7 +1,7 @@
 # Android launcher icon
 
-The launcher icon source is `assets/entrelinhas-icon.jpg`, supplied by the project owner.
+The approved user-provided blue/magenta artwork is stored in `assets/entrelinhas-icon.jpg` and mirrored at `public/assets/entrelinhas-icon.jpg` for the web favicon.
 
-The Android workflow removes Capacitor's default PNG launcher resources before copying the selected JPG into each density folder. This avoids duplicate Android resource names (`ic_launcher` and `ic_launcher_round`).
+Android launcher resources are generated **after** `npx cap sync android`, because Capacitor sync can overwrite native launcher resources. The build then creates density-specific legacy and adaptive icons from the same artwork. The Android system splash screen uses the launcher icon.
 
-The workflow also removes the generated adaptive-icon XML so Android uses the selected image consistently.
+Preview builds from non-main branches are uploaded as Actions artifacts and never overwrite the official GitHub Release.

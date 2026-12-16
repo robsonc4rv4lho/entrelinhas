@@ -54,17 +54,19 @@ Esses contatos também devem estar disponíveis na tela de login. O Entrelinhas 
 
 ## Privacidade e dados
 
-O Entrelinhas oferece duas modalidades independentes. **Sem cadastro**, os registros ficam somente no aparelho e não são enviados à nuvem. **Com conta**, os registros são salvos localmente primeiro e sincronizados com o Supabase quando há conexão, sempre vinculados à conta autenticada. O histórico local de cada conta fica separado do modo sem cadastro e de outras contas usadas no mesmo aparelho. Registros feitos sem cadastro não são transferidos automaticamente ao entrar em uma conta. Dados locais podem ser perdidos se o aplicativo for desinstalado ou os dados do navegador/aparelho forem apagados.
+O Entrelinhas oferece duas modalidades independentes. **Sem cadastro**, rascunhos e registros ficam somente no aparelho e não são enviados à nuvem. **Com conta**, os rascunhos permanecem no armazenamento local; ao guardar um registro, ele é salvo localmente e sincronizado com o Supabase quando há conexão, vinculado à conta autenticada. Os rascunhos e históricos de cada conta são separados do modo sem cadastro e de outras contas no mesmo aparelho. Registros feitos sem cadastro não são transferidos automaticamente ao entrar em uma conta. Dados locais podem ser perdidos se o aplicativo for desinstalado ou os dados do navegador/aparelho forem apagados. No modo com conta, uma exclusão solicitada sem conexão aguarda a próxima sincronização.
 
-Não inclua neste repositório senhas, tokens, chaves privadas, credenciais ou dados pessoais. A proteção das informações pessoais é parte essencial do projeto.
+Não inclua neste repositório senhas, tokens, chaves privadas, credenciais ou dados pessoais. O texto livre não é enviado pelo aplicativo para interpretação automática por inteligência artificial. O aplicativo não usa serviços de análise emocional automatizada. As fontes tipográficas são do sistema do aparelho; a interface não precisa consultar um serviço externo de fontes. A proteção das informações pessoais é parte essencial do projeto.
 
 ## Experiência e acessibilidade
 
-A experiência é mobile-first, com uma identidade visual serena em azul profundo e violeta. A interface busca reduzir esforço mental e manter a reflexão simples, acolhedora e sem julgamentos.
+A experiência é mobile-first, com uma identidade visual serena em azul profundo e violeta. A interface não conduz a pessoa a um estado emocional positivo ou negativo: permite observar, escrever, pausar ou sair, sem julgamento e sem metas de frequência.
 
 Princípios de interface:
 - exatamente dez perguntas no check-in, sem questionários extras;
 - linguagem clara, acolhedora e sem pressão por sequências perfeitas;
+- nenhuma mensagem presume o que a pessoa sente ou recomenda como deveria se sentir;
+- nenhuma meta de frequência ou quantidade mínima de respostas para guardar um registro;
 - hierarquia visual consistente e uma ação principal por contexto;
 - foco visível, contraste adequado, semântica e alvos de toque confortáveis;
 - respeito à preferência por movimento reduzido;
