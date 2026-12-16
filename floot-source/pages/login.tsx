@@ -11,16 +11,16 @@ export default function LoginPage() {
    10	  const [slideIndex, setSlideIndex] = useState(0);
    11	  const [slidesPaused, setSlidesPaused] = useState(() => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
    12	  const slides = [
-   13	    { src: staticAsset("3bf93828-9311-4ded-ad0a-74db5788c1ca.png"), alt: "Gato siamês de olhos azuis em quarto aconchegante, luz de abajur e janela ao entardecer", note: "respirar também é um jeito de seguir" },
-   14	    { src: staticAsset("56237e32-e51c-4afd-9748-38767dfcaa0f.png"), alt: "Redemoinhos emocionais que se suavizam no horizonte", note: "um passo de cada vez" },
-   15	    { src: staticAsset("0d400282-c9fb-44c8-9b88-e4f52541fd56.png"), alt: "Um caminho sereno em direção à luz do amanhecer", note: "recomece no seu ritmo" },
-   16	    { src: staticAsset("9d18e9f3-63f1-4275-9377-789ed9dc6a0b.png"), alt: "Luar refletido em um lago silencioso", note: "escute o que existe nas entrelinhas" },
-   17	    { src: staticAsset("4d68e345-82fa-493d-949d-32e718ae1ee0.png"), alt: "Uma figura sob o céu violeta, com luzes acolhedoras ao longe", note: "mesmo em silêncio, você importa" },
-   18	    { src: staticAsset("aa9accde-5c2e-44ae-b645-9ce05ebb0d52.png"), alt: "Flores delicadas iluminadas pelo sol que atravessa a janela", note: "repare nas pequenas alegrias" },
-   19	    { src: staticAsset("7ecca402-b678-4d2c-95b1-a7e5f6ac2d13.png"), alt: "Uma pessoa respira com calma diante de montanhas e nuvens suaves", note: "um respiro de cada vez" },
-   20	    { src: staticAsset("0614f64e-61b1-4e00-93a6-5146298d938a.png"), alt: "Um caderno aberto e uma caneta junto à janela no entardecer", note: "escreva com liberdade" },
-   21	    { src: staticAsset("0fee7b0a-50fe-4849-8156-a6aa586d117b.png"), alt: "Chuva delicada na janela e luz morna em um quarto tranquilo", note: "acolha também os dias difíceis" },
-   22	    { src: staticAsset("61a0859f-3a94-4200-a240-808b0f1228ad.png"), alt: "Um caminho entre colinas conduzindo à luz suave do amanhecer", note: "há espaço para a esperança" },
+   13	    { src: staticAsset("3bf93828-9311-4ded-ad0a-74db5788c1ca.png"), alt: "Gato siamês de olhos azuis em quarto aconchegante, luz de abajur e janela ao entardecer", note: "um espaço para observar o próprio dia" },
+   14	    { src: staticAsset("56237e32-e51c-4afd-9748-38767dfcaa0f.png"), alt: "Redemoinhos emocionais que se suavizam no horizonte", note: "palavras no seu próprio tempo" },
+   15	    { src: staticAsset("0d400282-c9fb-44c8-9b88-e4f52541fd56.png"), alt: "Um caminho sereno em direção à luz do amanhecer", note: "uma pausa, se fizer sentido" },
+   16	    { src: staticAsset("9d18e9f3-63f1-4275-9377-789ed9dc6a0b.png"), alt: "Luar refletido em um lago silencioso", note: "o que você quiser guardar" },
+   17	    { src: staticAsset("4d68e345-82fa-493d-949d-32e718ae1ee0.png"), alt: "Uma figura sob o céu violeta, com luzes acolhedoras ao longe", note: "sem respostas obrigatórias" },
+   18	    { src: staticAsset("aa9accde-5c2e-44ae-b645-9ce05ebb0d52.png"), alt: "Flores delicadas iluminadas pelo sol que atravessa a janela", note: "um lugar para se escutar" },
+   19	    { src: staticAsset("7ecca402-b678-4d2c-95b1-a7e5f6ac2d13.png"), alt: "Uma pessoa respira com calma diante de montanhas e nuvens suaves", note: "seu ritmo, suas escolhas" },
+   20	    { src: staticAsset("0614f64e-61b1-4e00-93a6-5146298d938a.png"), alt: "Um caderno aberto e uma caneta junto à janela no entardecer", note: "escreva apenas se quiser" },
+   21	    { src: staticAsset("0fee7b0a-50fe-4849-8156-a6aa586d117b.png"), alt: "Chuva delicada na janela e luz morna em um quarto tranquilo", note: "um registro sem julgamentos" },
+   22	    { src: staticAsset("61a0859f-3a94-4200-a240-808b0f1228ad.png"), alt: "Um caminho entre colinas conduzindo à luz suave do amanhecer", note: "um espaço aberto à reflexão" },
    23	  ];
    24	  useEffect(() => {
    25	    if (slidesPaused || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -29,7 +29,7 @@ export default function LoginPage() {
    28	  }, [slides.length, slidesPaused]);
    29	  const activeSlide = slides[slideIndex];
    30	  return <main className={styles.shell}>
-   31	    <Link to="/" className={styles.brand}><span className={styles.brandMark}>✳</span><span>ENTRELINHAS<small>DIÁRIO DE BEM-ESTAR</small></span></Link>
+   31	    <Link to="/" className={styles.brand}><img className={styles.brandMark} src={staticAsset("entrelinhas-icon.jpg")} alt="" /><span>ENTRELINHAS<small>UM LUGAR PARA SE ESCUTAR</small></span></Link>
    32	    <div className={styles.layout}>
    33	      <section className={styles.story} aria-label="Bem-vindo ao Entrelinhas">
    34	        <div className={styles.storyCopy}><span className={styles.storyKicker}><i /> UM MOMENTO PARA VOCÊ</span><h1><span>Nem todo sentimento precisa de uma resposta.</span><em>Às vezes, só de espaço.</em></h1><p>Um lugar para fazer uma pausa, perceber como você está e registrar o que as palavras ainda estão tentando explicar.</p></div>
