@@ -9,10 +9,10 @@ O Entrelinhas é um espaço pessoal de check-in diário para observar como foi o
 ## Acesso rápido
 
 - **[Abrir o Entrelinhas](https://robsonc4rv4lho.github.io/entrelinhas/)**
-- **[Baixar o aplicativo Android (APK)](https://robsonc4rv4lho.github.io/entrelinhas/app/)**
+- **[Baixar o APK beta para Android](https://github.com/robsonc4rv4lho/entrelinhas/actions/workflows/android-apk.yml)** — abra a execução mais recente concluída com sucesso e baixe `entrelinhas-beta-apk` em **Artifacts**.
 - [Página de download e compartilhamento](https://robsonc4rv4lho.github.io/entrelinhas/download/)
 
-Compartilhe: [WhatsApp](https://wa.me/?text=Conhe%C3%A7a%20o%20Entrelinhas%3A%20um%20lugar%20para%20se%20escutar.%20Baixe%20aqui%3A%20https%3A%2F%2Frobsonc4rv4lho.github.io%2Fentrelinhas%2Fapp%2F) · [Telegram](https://t.me/share/url?url=https%3A%2F%2Frobsonc4rv4lho.github.io%2Fentrelinhas%2Fapp%2F&text=Conhe%C3%A7a%20o%20Entrelinhas) · [Facebook](https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Frobsonc4rv4lho.github.io%2Fentrelinhas%2Fapp%2F) · [X](https://twitter.com/intent/tweet?text=Conhe%C3%A7a%20o%20Entrelinhas%3A%20um%20lugar%20para%20se%20escutar.&url=https%3A%2F%2Frobsonc4rv4lho.github.io%2Fentrelinhas%2Fapp%2F)
+Compartilhe o **site oficial**: [WhatsApp](https://wa.me/?text=Conhe%C3%A7a%20o%20Entrelinhas%3A%20um%20lugar%20para%20se%20escutar.%20https%3A%2F%2Frobsonc4rv4lho.github.io%2Fentrelinhas%2F) · [Facebook](https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Frobsonc4rv4lho.github.io%2Fentrelinhas%2F) · [X](https://twitter.com/intent/tweet?text=Conhe%C3%A7a%20o%20Entrelinhas%3A%20um%20lugar%20para%20se%20escutar.&url=https%3A%2F%2Frobsonc4rv4lho.github.io%2Fentrelinhas%2F)
 
 ## O que é
 
