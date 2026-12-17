@@ -7,7 +7,7 @@ export default function WelcomePage({ onContinueOffline }: { onContinueOffline: 
   const navigate = useNavigate();
   return <main className={styles.shell}>
     <section className={styles.card} aria-labelledby="welcome-title">
-      <img className={styles.logo} src={staticAsset("entrelinhas-icon.jpg")} alt="Símbolo do Entrelinhas" />
+      <img className={styles.logo} src={staticAsset("entrelinhas-neon-emblem.webp")} alt="Símbolo do Entrelinhas" />
       <span className={styles.kicker}>UM LUGAR PARA SE ESCUTAR</span>
       <h1 id="welcome-title">Que bom ter você aqui.</h1>
       <p className={styles.intro}>Você já possui cadastro?</p>
