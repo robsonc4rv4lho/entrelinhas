@@ -480,6 +480,47 @@ async function clearEntries(request: Request): Promise<Response> {
   return json(request, { success: true });
 }
 
+
+async function recordSiteVisit(request: Request): Promise<Response> {
+  const body = await request.json().catch(() => ({})) as Record<string, unknown>;
+  const visitorId = String(body.visitorId ?? "");
+  if (!/^[0-9a-f-]{36}$/i.test(visitorId)) return json(request, { ok: false }, 400);
+  const rawPath = String(body.path ?? "/").split("?")[0].slice(0, 120);
+  if (!rawPath.startsWith("/") || rawPath.startsWith("/admin")) return json(request, { ok: true, ignored: true });
+  const sourceInput = String(body.source ?? "direto").toLowerCase();
+  const allowedSources = ["instagram", "whatsapp", "google", "facebook", "youtube", "direto", "outro"];
+  const source = allowedSources.includes(sourceInput) ? sourceInput : "outro";
+  const deviceInput = String(body.device ?? "outro");
+  const device = ["celular", "computador", "tablet", "outro"].includes(deviceInput) ? deviceInput : "outro";
+  const day = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(visitorId));
+  const visitorHash = Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
+  const { error } = await db.rpc("record_site_visit", {
+    p_day: day, p_page_path: rawPath, p_source: source, p_device: device, p_visitor_hash: visitorHash,
+  });
+  if (error) {
+    console.error("Site analytics write failed", error.message);
+    return json(request, { ok: false }, 500);
+  }
+  return json(request, { ok: true });
+}
+
+async function siteAnalytics(request: Request): Promise<Response> {
+  const current = await requireUser(request);
+  if (!current) return json(request, { error: "Entre na sua conta administrativa." }, 401);
+  if (current.user.role !== "admin") return json(request, { error: "Somente administradores podem consultar as estatísticas." }, 403);
+  const url = new URL(request.url);
+  const days = Math.min(90, Math.max(1, Number(url.searchParams.get("days") || 30)));
+  const start = new Date(Date.now() - (days - 1) * 86400000);
+  const day = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo", year: "numeric", month: "2-digit", day: "2-digit" }).format(start);
+  const { data, error } = await db.rpc("get_site_analytics", { p_start: day });
+  if (error) {
+    console.error("Site analytics read failed", error.message);
+    return json(request, { error: "Não foi possível carregar as estatísticas do site." }, 500);
+  }
+  return json(request, { days, generatedAt: new Date().toISOString(), ...(data ?? {}) });
+}
+
 async function handle(request: Request): Promise<Response> {
   if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: headersFor(request) });
   const pathname = new URL(request.url).pathname;
@@ -488,6 +529,8 @@ async function handle(request: Request): Promise<Response> {
     .replace(/^\/entrelinhas-api\/?/, "")
     .replace(/^\/+/, "");
   try {
+    if (route === "site_visit" && request.method === "POST") return await recordSiteVisit(request);
+    if (route === "site_analytics" && request.method === "GET") return await siteAnalytics(request);
     if (route === "auth/anonymous" && request.method === "POST") return await anonymousLogin(request);
     if (route === "auth/login_with_password" && request.method === "POST") return await login(request);
     if (route === "auth/register_with_password" && request.method === "POST") return await register(request);
