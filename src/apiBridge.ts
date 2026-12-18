@@ -192,3 +192,35 @@ window.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
   }
   return response;
 }) as typeof window.fetch;
+
+function recordSiteVisit() {
+  if (window.location.pathname.includes("/admin")) return;
+  try {
+    const key = "entrelinhas.analytics.visitor.v1";
+    let visitorId = localStorage.getItem(key);
+    if (!visitorId) {
+      visitorId = crypto.randomUUID();
+      localStorage.setItem(key, visitorId);
+    }
+    const params = new URLSearchParams(window.location.search);
+    const campaign = (params.get("utm_source") || "").toLowerCase();
+    const referrer = document.referrer.toLowerCase();
+    const source = ["instagram", "whatsapp", "google", "facebook", "youtube"].includes(campaign)
+      ? campaign
+      : /instagram/.test(referrer) ? "instagram"
+      : /whatsapp|wa\.me/.test(referrer) ? "whatsapp"
+      : /google/.test(referrer) ? "google"
+      : /facebook/.test(referrer) ? "facebook"
+      : /youtube/.test(referrer) ? "youtube"
+      : referrer ? "outro" : "direto";
+    const ua = navigator.userAgent;
+    const device = /ipad|tablet/i.test(ua) ? "tablet" : /mobile|android|iphone/i.test(ua) ? "celular" : "computador";
+    void nativeFetch(`${API_BASE}/site_visit`, {
+      method: "POST",
+      headers: { apikey: API_KEY, "Content-Type": "application/json" },
+      body: JSON.stringify({ visitorId, path: window.location.pathname, source, device }),
+      keepalive: true,
+    }).catch(() => {});
+  } catch { /* analytics must never interfere with the app */ }
+}
+recordSiteVisit();
