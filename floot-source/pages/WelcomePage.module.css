@@ -1,6 +1,6 @@
 .shell{min-height:100svh;display:grid;place-items:center;padding:1.5rem;background:radial-gradient(ellipse at 50% 15%,#34204d 0,transparent 42%),linear-gradient(145deg,#0f0e17,#161323 58%,#0f0e17);color:#f7f3fa;font-family:var(--font-family-base)}
 .card{width:min(100%,440px);padding:clamp(1.5rem,5vw,2.5rem);border:1px solid #a78bfa45;border-radius:24px;background:linear-gradient(155deg,#211b30f5,#171522f5);box-shadow:0 28px 90px #0008;text-align:center}
-.logo{display:block;width:116px;height:116px;object-fit:contain;margin:0 auto 1.15rem;border-radius:25px;box-shadow:0 0 34px #7f5af044}
+.logo{display:block;width:148px;height:148px;object-fit:contain;margin:0 auto 1.15rem;border-radius:0;box-shadow:0 0 38px #258cff35,0 0 42px #e5317030}
 .kicker{color:#c7a8ff;font-size:.65rem;font-weight:750;letter-spacing:.16em}
 .card h1{margin:1rem 0 .55rem;font-family:var(--font-family-display);font-size:clamp(2rem,8vw,2.7rem);font-weight:500;letter-spacing:-.035em;line-height:1.08}
 .intro{margin:0 0 1.4rem;color:#c7bfd2;font-size:.95rem}
