@@ -7,6 +7,20 @@ export type AdminDashboardOutput = {
   dailyActivity: { day: string; entries: number; activeUsers: number }[];
   registeredUsers: { displayName: string; email: string; createdAt: string | null; lastAccessed: string | null }[];
   privacy: string;
+  siteAnalytics: {
+    days: number;
+    totals: { views: number; uniqueVisitors: number };
+    daily: { day: string; views: number; visitors: number }[];
+    sources: { source: string; views: number }[];
+    devices: { device: string; views: number }[];
+  };
+};
+
+export const getSiteAnalytics = async (days = 30) => {
+  const response = await fetch(`/_api/site_analytics?days=${days}`, { method: "GET", cache: "no-store" });
+  const body = superjson.parse<{ days: number; totals: { views: number; uniqueVisitors: number }; daily: { day: string; views: number; visitors: number }[]; sources: { source: string; views: number }[]; devices: { device: string; views: number }[] } | { error: string }>(await response.text());
+  if (!response.ok || "error" in body) throw new Error("error" in body ? body.error : "Não foi possível carregar as visitas.");
+  return body;
 };
 
 export const getWellbeingAdmin = async (init?: RequestInit): Promise<AdminDashboardOutput> => {
