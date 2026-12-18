@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { Activity, ArrowLeft, CalendarDays, Clock3, RefreshCw, ShieldCheck, Users, UserRoundCheck, Wind, Play, Pause, RotateCcw } from "lucide-react";
 import { AdminRoute } from "../components/ProtectedRoute";
 import { Button } from "../components/Button";
-import { getWellbeingAdmin, AdminDashboardOutput } from "../endpoints/wellbeing_admin_GET.schema";
+import { getWellbeingAdmin, getSiteAnalytics, AdminDashboardOutput } from "../endpoints/wellbeing_admin_GET.schema";
 import { getBreathingFeature } from "../endpoints/breathing_feature_GET.schema";
 import { setBreathingFeature } from "../endpoints/breathing_feature_POST.schema";
 import styles from "./admin.module.css";
@@ -78,7 +78,7 @@ function AdminDashboard() {
   const [breathingNotice, setBreathingNotice] = useState("");
   const load = useCallback(async () => {
     setLoading(true); setError("");
-    try { setData(await getWellbeingAdmin()); }
+    try { const [dashboard, siteAnalytics] = await Promise.all([getWellbeingAdmin(), getSiteAnalytics(30)]); setData({ ...dashboard, siteAnalytics }); }
     catch (err) { setError(err instanceof Error ? err.message : "Não foi possível carregar os indicadores."); }
     finally { setLoading(false); }
   }, []);
@@ -124,6 +124,24 @@ function AdminDashboard() {
     {loading && !data ? <div className={styles.loading}>Preparando os indicadores…</div> : data && <>
       <section className={styles.metrics} aria-label="Indicadores principais">
         {metricCards.map((metric) => { const Icon = metric.icon; return <article className={styles.metric} key={metric.label}><div className={styles.metricTop}><span>{metric.label}</span><Icon size={18}/></div><strong>{metric.value}</strong><small>{metric.detail}</small></article>; })}
+      </section>
+      <section className={styles.activityPanel} aria-labelledby="site-analytics-title">
+        <div className={styles.sectionHeading}>
+          <div><div className={styles.eyebrow}>ALCANCE DO SITE · ÚLTIMOS 30 DIAS</div><h2 id="site-analytics-title">Visitas ao Entrelinhas</h2></div>
+          <span>Estatísticas privadas da administração</span>
+        </div>
+        <div className={styles.metrics}>
+          <article className={styles.metric}><div className={styles.metricTop}><span>Visualizações</span><Activity size={18}/></div><strong>{data.siteAnalytics.totals.views}</strong><small>Carregamentos de páginas registrados</small></article>
+          <article className={styles.metric}><div className={styles.metricTop}><span>Visitantes estimados</span><Users size={18}/></div><strong>{data.siteAnalytics.totals.uniqueVisitors}</strong><small>Identificadores anônimos por dia; não são pessoas verificadas</small></article>
+        </div>
+        <div className={styles.activityList} style={{ marginTop: 24 }}>
+          {data.siteAnalytics.daily.map((day) => { const max = Math.max(1, ...data.siteAnalytics.daily.map((item) => item.views)); return <div className={styles.activityRow} key={day.day}><span>{formatDate(day.day)}</span><div className={styles.barTrack}><i style={{ width: `${day.views / max * 100}%` }}/></div><strong>{day.views}</strong><small>{day.visitors} visitantes estimados</small></div>; })}
+          {!data.siteAnalytics.daily.length && <p className={styles.empty}>Ainda não há visitas registradas. A contagem começa após a publicação desta atualização.</p>}
+        </div>
+        <div className={styles.feedbackColumns} style={{ marginTop: 26 }}>
+          <div><h3>Origem dos acessos</h3>{data.siteAnalytics.sources.map((item) => <div className={styles.feedbackLine} key={item.source}><span>{({instagram:"Instagram",whatsapp:"WhatsApp",google:"Google",facebook:"Facebook",youtube:"YouTube",direto:"Acesso direto",outro:"Outras origens"} as Record<string,string>)[item.source] ?? item.source}</span><strong>{item.views}</strong></div>)}</div>
+          <div><h3>Dispositivos</h3>{data.siteAnalytics.devices.map((item) => <div className={styles.feedbackLine} key={item.device}><span>{({celular:"Celular",computador:"Computador",tablet:"Tablet",outro:"Outros"} as Record<string,string>)[item.device] ?? item.device}</span><strong>{item.views}</strong></div>)}</div>
+        </div>
       </section>
       <section className={styles.usersPanel} aria-labelledby="registered-users-title">
         <div className={styles.sectionHeading}>
