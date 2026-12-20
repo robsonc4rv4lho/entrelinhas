@@ -11,3 +11,10 @@
 .primary:focus-visible,.secondary:focus-visible{outline:3px solid #ffb4dc;outline-offset:3px}
 .note{margin:1.2rem 0 0;color:#aaa2b5;font-size:.75rem;line-height:1.7}
 .shell footer{margin-top:1.3rem;color:#766e83;text-align:center;font-size:.58rem;letter-spacing:.12em}
+
+/* Shared twilight palette */
+.shell{background:radial-gradient(ellipse at 50% 15%,#7f5af028 0,transparent 42%),linear-gradient(145deg,#0f0e17,#16161a 58%,#1d1b26)}
+.card{border-color:#7f5af044;background:linear-gradient(155deg,#1d1b26f5,#16161af5)}
+.kicker{color:#c4a9ff}
+.primary{border-color:#e53170;background:linear-gradient(110deg,#7f5af0,#e53170);box-shadow:0 8px 24px #7f5af044}
+.secondary{border-color:#e5317077;background:#e5317012;color:#f5d8e8}
