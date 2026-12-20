@@ -43,3 +43,19 @@
    43	  --chart-color-1: #9b9bf7; --chart-color-2: #8ac9e8; --chart-color-3: #8dcbb5; --chart-color-4: #e9c58b; --chart-color-5: #c1a5df;
    44	}
    45	.dark {}
+/* Entrelinhas shared twilight tokens */
+:root{
+--background:#0f0e17;--foreground:#f4eff7;
+--surface:#16161a;--surface-foreground:#f4eff7;
+--sidebar:#16161a;--sidebar-foreground:#f4eff7;
+--card:#1d1b26;--card-foreground:#f4eff7;
+--popup:#1d1b26;--popup-foreground:#f4eff7;
+--primary:#7f5af0;--primary-foreground:#fff;
+--secondary:#292432;--secondary-foreground:#f4eff7;
+--accent:#e53170;--accent-foreground:#fff;
+--muted:#292432;--muted-foreground:#b9b0c2;
+--warning:#ff8906;--warning-foreground:#101522;
+--info:#258cff;--info-foreground:#fff;--info-hover:#4ca2ff;--info-active:#1672d4;
+--border:#393342;--shadow-focus:0 0 0 3px #7f5af055;
+--chart-color-1:#7f5af0;--chart-color-2:#e53170;--chart-color-3:#258cff;--chart-color-4:#ff8906;--chart-color-5:#b99aff
+}
