@@ -29,7 +29,7 @@ export default function LoginPage() {
    28	  }, [slides.length, slidesPaused]);
    29	  const activeSlide = slides[slideIndex];
    30	  return <main className={styles.shell}>
-   31	    <Link to="/" className={styles.brand}><span className={styles.brandMark}>✳</span><span>ENTRELINHAS<small>DIÁRIO DE BEM-ESTAR</small></span></Link>
+   31	    <Link to="/" className={styles.brand}><img className={styles.brandLogo} src={staticAsset("entrelinhas-neon-emblem.webp")} alt="" /><span>ENTRELINHAS<small>UM LUGAR PARA SE ESCUTAR</small></span></Link>
    32	    <div className={styles.layout}>
    33	      <section className={styles.story} aria-label="Bem-vindo ao Entrelinhas">
    34	        <div className={styles.storyCopy}><span className={styles.storyKicker}><i /> UM MOMENTO PARA VOCÊ</span><h1><span>Nem todo sentimento precisa de uma resposta.</span><em>Às vezes, só de espaço.</em></h1><p>Um lugar para fazer uma pausa, perceber como você está e registrar o que as palavras ainda estão tentando explicar.</p></div>
