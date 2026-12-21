@@ -63,7 +63,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          source_image="assets/entrelinhas-icon.jpg"
+          source_image="public/assets/entrelinhas-neon-emblem.webp"
           test -s "$source_image"
           declare -A sizes=([mdpi]=48 [hdpi]=72 [xhdpi]=96 [xxhdpi]=144 [xxxhdpi]=192)
           for density in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
