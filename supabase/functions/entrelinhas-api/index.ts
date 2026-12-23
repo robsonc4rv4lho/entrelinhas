@@ -250,7 +250,7 @@ async function requestPasswordReset(request: Request): Promise<Response> {
   }
 
   const { error } = await authClient.auth.resetPasswordForEmail(user.email, {
-    redirectTo: "https://robsonc4rv4lho.github.io/entrelinhas-apk/login?reset=1",
+    redirectTo: "https://robsonc4rv4lho.github.io/entrelinhas/login?reset=1",
   });
   if (error) {
     console.error("Supabase password recovery email failed", error.message);
