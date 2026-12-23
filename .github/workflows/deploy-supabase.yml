@@ -39,7 +39,7 @@ jobs:
             --url "https://api.supabase.com/v1/projects/qwzbzwxzczckkwgqyhzi/config/auth" \
             --header "Authorization: Bearer ${SUPABASE_ACCESS_TOKEN}" \
             --header "Content-Type: application/json" \
-            --data '{"site_url":"https://robsonc4rv4lho.github.io/entrelinhas-apk/","uri_allow_list":"https://robsonc4rv4lho.github.io/entrelinhas-apk/*"}'
+            --data '{"site_url":"https://robsonc4rv4lho.github.io/entrelinhas/","uri_allow_list":"https://robsonc4rv4lho.github.io/entrelinhas/*"}'
         continue-on-error: true
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
