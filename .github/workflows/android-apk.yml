@@ -52,6 +52,8 @@ jobs:
 
       - name: Build local web app
         run: npm run build
+      - name: Verify official neon emblem is included in the Android web bundle
+        run: test -s dist/assets/entrelinhas-neon-emblem.webp
 
       - name: Generate native Android project
         run: npx cap add android
