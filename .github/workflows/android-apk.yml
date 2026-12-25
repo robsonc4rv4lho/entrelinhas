@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -131,3 +131,15 @@ jobs:
           path: entrelinhas-beta.apk
           if-no-files-found: error
           retention-days: 14
+
+      - name: Publish permanent GitHub release
+        if: github.event_name != 'pull_request'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: android-${{ github.run_number }}
+          name: Entrelinhas Android — build ${{ github.run_number }}
+          body: |
+            APK beta validado automaticamente pelo GitHub Actions.
+            Este arquivo fica anexado a uma release do repositório e não depende da retenção de artefatos do Actions.
+          files: entrelinhas-beta.apk
+          prerelease: true
