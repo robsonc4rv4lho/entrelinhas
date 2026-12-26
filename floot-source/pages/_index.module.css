@@ -279,3 +279,20 @@
 .quickBreathing{position:fixed;right:max(18px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));z-index:350;display:flex;align-items:center;gap:.55rem;min-height:48px;padding:.75rem 1rem;border:1px solid #e5317080;border-radius:999px;background:linear-gradient(120deg,#7f5af0,#e53170);color:#fff;font:inherit;font-size:.8rem;font-weight:700;box-shadow:0 8px 28px #0008;cursor:pointer}
 .quickBreathing:focus-visible{outline:3px solid #ffb4dc;outline-offset:3px}
 @media(prefers-reduced-motion:reduce){.quickBreathing{transition:none}}
+
+
+/* UX audit 2026-12: keyboard focus and comfortable touch targets. */
+.app :is(button,[role="button"],input,select,textarea,a):focus-visible{
+  outline:3px solid #ffb4dc;
+  outline-offset:3px;
+}
+.app :is(button,[role="button"],input,select,textarea){min-height:44px}
+.app .arrowButton{width:44px;height:44px;min-height:44px}
+.app .iconButton{width:44px;height:44px;min-height:44px}
+.app .answerScale button{min-height:48px}
+.app .durationChoices button{min-height:44px}
+.app .modal textarea:focus-visible,.app .journalCard textarea:focus-visible{
+  border-color:var(--violet);
+  outline:3px solid #7f5af066;
+  outline-offset:2px;
+}
