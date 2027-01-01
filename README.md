@@ -9,7 +9,8 @@ O Entrelinhas é um espaço pessoal de check-in diário para observar como foi o
 ## Acesso rápido
 
 - **[Abrir o Entrelinhas](https://robsonc4rv4lho.github.io/entrelinhas/)**
-- **[Baixar o APK beta para Android](https://github.com/robsonc4rv4lho/entrelinhas/releases/latest/download/entrelinhas.apk)** — download direto da versão mais recente publicada.
+- **[Baixar a versão estável para Android (v1.0.0)](https://github.com/robsonc4rv4lho/entrelinhas/releases/download/v1.0.0/entrelinhas.apk)** — release permanente.
+- **[Baixar o APK beta para Android (build 154)](https://github.com/robsonc4rv4lho/entrelinhas/releases/download/android-154/entrelinhas-beta.apk)** — versão de testes, separada da versão estável.
 - [Todas as versões e notas de lançamento](https://github.com/robsonc4rv4lho/entrelinhas/releases)
 - [Página de download e compartilhamento](https://robsonc4rv4lho.github.io/entrelinhas/download/)
 
