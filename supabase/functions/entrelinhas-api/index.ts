@@ -521,6 +521,86 @@ async function siteAnalytics(request: Request): Promise<Response> {
   return json(request, { days, generatedAt: new Date().toISOString(), ...(data ?? {}) });
 }
 
+async function wellbeingAdmin(request: Request): Promise<Response> {
+  const current = await requireUser(request);
+  if (!current) return json(request, { error: "Entre na sua conta para acessar o painel." }, 401);
+  if (current.user.role !== "admin") return json(request, { error: "Você não tem permissão para acessar o painel administrativo." }, 403);
+
+  const dateInBrasilia = (offsetDays = 0) => {
+    const parts = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(new Date());
+    const part = (name: string) => parts.find((item) => item.type === name)?.value ?? "00";
+    const day = new Date(`${part("year")}-${part("month")}-${part("day")}T12:00:00Z`);
+    day.setUTCDate(day.getUTCDate() + offsetDays);
+    return day.toISOString().slice(0, 10);
+  };
+  const today = dateInBrasilia();
+  const tomorrow = dateInBrasilia(1);
+  const start7 = dateInBrasilia(-6);
+  const start30 = dateInBrasilia(-29);
+  const cohortStart = new Date(`${dateInBrasilia(-14)}T00:00:00-03:00`).toISOString();
+  const cohortEnd = new Date(`${dateInBrasilia(-7)}T00:00:00-03:00`).toISOString();
+
+  const [usersCount, new7Count, new30Count, entryRows, users, sessions, cohortUsers] = await Promise.all([
+    db.from("users").select("id", { count: "exact", head: true }),
+    db.from("users").select("id", { count: "exact", head: true }).gte("created_at", new Date(Date.now() - 7 * 86400000).toISOString()),
+    db.from("users").select("id", { count: "exact", head: true }).gte("created_at", new Date(Date.now() - 30 * 86400000).toISOString()),
+    db.from("wellbeing_entries").select("user_id,entry_date").gte("entry_date", start30).lt("entry_date", tomorrow).limit(10000),
+    db.from("users").select("id,display_name,email,created_at").order("created_at", { ascending: false }).limit(100),
+    db.from("sessions").select("user_id,last_accessed").order("last_accessed", { ascending: false }).limit(10000),
+    db.from("users").select("id").gte("created_at", cohortStart).lt("created_at", cohortEnd),
+  ]);
+  for (const result of [usersCount, new7Count, new30Count, entryRows, users, sessions, cohortUsers]) {
+    if (result.error) throw result.error;
+  }
+  const entries = entryRows.data ?? [];
+  const lastAccess = new Map<number, string>();
+  for (const session of sessions.data ?? []) {
+    const id = Number(session.user_id);
+    if (!lastAccess.has(id) && session.last_accessed) lastAccess.set(id, session.last_accessed);
+  }
+  const activeToday = new Set(entries.filter((row) => row.entry_date >= today && row.entry_date < tomorrow).map((row) => Number(row.user_id)));
+  const active7 = new Set(entries.filter((row) => row.entry_date >= start7 && row.entry_date < tomorrow).map((row) => Number(row.user_id)));
+  const entries7 = entries.filter((row) => row.entry_date >= start7 && row.entry_date < tomorrow).length;
+  const cohortIds = (cohortUsers.data ?? []).map((row) => Number(row.id));
+  const cohortReturned = cohortIds.filter((id) => active7.has(id)).length;
+  const cohortSize = cohortIds.length;
+  const totalUsers = usersCount.count ?? 0;
+  return json(request, {
+    generatedAt: new Date().toISOString(),
+    totals: {
+      totalUsers,
+      newUsers7d: new7Count.count ?? 0,
+      newUsers30d: new30Count.count ?? 0,
+      activeToday: activeToday.size,
+      active7d: active7.size,
+      entries7d: entries7,
+      entries30d: entries.length,
+      weeklyAdherencePercent: totalUsers ? Math.round(active7.size / totalUsers * 100) : 0,
+    },
+    retention: {
+      cohortSize,
+      returnedUsers: cohortReturned,
+      percent: cohortSize ? Math.round(cohortReturned / cohortSize * 100) : null,
+      description: "Percentual de pessoas cadastradas entre 8 e 14 dias atrás que registraram ao menos um check-in nos últimos 7 dias.",
+    },
+    dailyActivity: Array.from(entries.reduce((map, row) => {
+      const day = String(row.entry_date).slice(0, 10);
+      const item = map.get(day) ?? { day, entries: 0, active: new Set<number>() };
+      item.entries++;
+      item.active.add(Number(row.user_id));
+      map.set(day, item);
+      return map;
+    }, new Map<string, { day: string; entries: number; active: Set<number> }>()).values()).map((item) => ({ day: item.day, entries: item.entries, activeUsers: item.active.size })).sort((a, b) => a.day.localeCompare(b.day)),
+    registeredUsers: (users.data ?? []).map((row) => ({
+      displayName: row.display_name ?? "",
+      email: row.email,
+      createdAt: row.created_at,
+      lastAccessed: lastAccess.get(Number(row.id)) ?? null,
+    })),
+    privacy: "A lista administrativa exibe apenas dados de cadastro e acesso (nome, e-mail e datas). Respostas do check-in, pontuações e textos de reflexão não são retornados.",
+  });
+}
+
 async function handle(request: Request): Promise<Response> {
   if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: headersFor(request) });
   const pathname = new URL(request.url).pathname;
@@ -546,7 +626,7 @@ async function handle(request: Request): Promise<Response> {
     if (route === "wellbeing_clear" && request.method === "POST") return await clearEntries(request);
     if (route === "breathing_feature" && request.method === "GET") return await breathingGet(request);
     if (route === "breathing_feature" && request.method === "POST") return await breathingPost(request);
-    if (route === "wellbeing_admin" && request.method === "GET") return json(request, { error: "Painel administrativo ainda não foi migrado." }, 501);
+    if (route === "wellbeing_admin" && request.method === "GET") return await wellbeingAdmin(request);
     return json(request, { error: "Endpoint não encontrado." }, 404);
   } catch (error) {
     console.error("Entrelinhas API error", error instanceof Error ? error.message : "unknown");
