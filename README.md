@@ -9,7 +9,8 @@ O Entrelinhas é um espaço pessoal de check-in diário para observar como foi o
 ## Acesso rápido
 
 - **[Abrir o Entrelinhas](https://robsonc4rv4lho.github.io/entrelinhas/)**
-- **[Baixar o APK beta para Android](https://github.com/robsonc4rv4lho/entrelinhas/actions/workflows/android-apk.yml)** — abra a execução mais recente concluída com sucesso e baixe `entrelinhas-beta-apk` em **Artifacts**.
+- **[Baixar o APK beta para Android](https://github.com/robsonc4rv4lho/entrelinhas/releases/latest/download/entrelinhas-beta.apk)** — download direto da versão mais recente publicada.
+- [Todas as versões e notas de lançamento](https://github.com/robsonc4rv4lho/entrelinhas/releases)
 - [Página de download e compartilhamento](https://robsonc4rv4lho.github.io/entrelinhas/download/)
 
 Compartilhe o **site oficial**: [WhatsApp](https://wa.me/?text=Conhe%C3%A7a%20o%20Entrelinhas%3A%20um%20lugar%20para%20se%20escutar.%20https%3A%2F%2Frobsonc4rv4lho.github.io%2Fentrelinhas%2F) · [Facebook](https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Frobsonc4rv4lho.github.io%2Fentrelinhas%2F) · [X](https://twitter.com/intent/tweet?text=Conhe%C3%A7a%20o%20Entrelinhas%3A%20um%20lugar%20para%20se%20escutar.&url=https%3A%2F%2Frobsonc4rv4lho.github.io%2Fentrelinhas%2F)
